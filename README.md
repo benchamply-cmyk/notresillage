@@ -1,4 +1,4 @@
-# SILLAGE — Notre Sillage, carnet d'équipage — v0.4 — INT
+# SILLAGE — Notre Sillage, carnet d'équipage — v0.5 — INT
 
 Le carnet de bord de l'équipage, pour https://notresillage.com : un blog de voyage écrit à plusieurs, sur WordPress. Le site tourne sur un hébergement avec PHP et base de données (GitHub garde le code, il ne fait pas tourner WordPress). Rien n'est mis en ligne automatiquement depuis ce dépôt.
 
@@ -82,6 +82,7 @@ GPL 2.0 ou ultérieure, comme WordPress l'exige d'une extension ou d'un thème d
 
 ## Historique
 
+- **v0.5** : fonds marins corrigés au large (Atlantique, Pacifique) ; extension 0.3.1.
 - **v0.4** : nouveau thème : photo d'accueil, puis récits par journée posés sur la carte du voyage ; page « Écrire » simplifiée ; route de Bottle Earth et globe 3D de Google.
 - **v0.3** : le carnet s'installe sur l'écran d'accueil ; logo (l'arrière du bateau et son sillage) ; lien vers UpdraftPlus corrigé ; guide OVH complété.
 - **v0.2** : dépôt à part, titre « Notre Sillage », adresse notresillage.com, hébergement partagé avec montroc.fr.
