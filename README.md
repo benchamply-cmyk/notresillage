@@ -1,4 +1,4 @@
-# SILLAGE — Notre Sillage, carnet d'équipage — v0.3 — INT
+# SILLAGE — Notre Sillage, carnet d'équipage — v0.4 — INT
 
 Le carnet de bord de l'équipage, pour https://notresillage.com : un blog de voyage écrit à plusieurs, sur WordPress. Le site tourne sur un hébergement avec PHP et base de données (GitHub garde le code, il ne fait pas tourner WordPress). Rien n'est mis en ligne automatiquement depuis ce dépôt.
 
@@ -6,6 +6,7 @@ Le carnet de bord de l'équipage, pour https://notresillage.com : un blog de voy
 |---|---|
 | `extension/carnet-equipage/` | comptes, connexion par code, page « Écrire », contenu interne, protection des fichiers, archives |
 | `theme/carnet/` | l'apparence, modifiable dans Apparence › Éditeur |
+| `outils/carte.py` | fabrique les fonds de carte à partir de Natural Earth |
 | `essais/` | site jetable et essai de bout en bout |
 
 ## Installer chez OVH
@@ -14,7 +15,7 @@ Hébergement choisi : celui de `montroc.fr` (offre Startup), où le site montroc
 
 1. Hébergements web › `montroc.fr` : vérifier l'espace libre, qu'il reste une base de données à créer, que PHP est en 8.4 (le module WordPress d'OVH l'exige ; ce réglage vaut pour tous les sites de l'hébergement), et la date de renouvellement. Puis Mes sites › Ajouter un site : domaine existant `notresillage.com`, dossier racine `carnet` (nouveau), configuration DNS automatique, sans module. Recommencer pour `www.notresillage.com`, même dossier. Vérifier ensuite dans l'onglet SSL que les deux adresses ont un certificat actif.
 2. Modules › Ajouter un module : mode **Simple**, WordPress, domaine `notresillage.com`. Ce mode crée une base neuve, sans risque de choisir celle de montroc.fr. Les identifiants arrivent par e-mail.
-3. `./construire.sh` crée `dist/carnet.zip` et `dist/carnet-equipage.zip`.
+3. `PRIVE=dossier ./construire.sh` crée `dist/carnet.zip` et `dist/carnet-equipage.zip`. Le dossier privé contient la photo d'accueil et les icônes du vrai bateau, absentes de ce dépôt public ; sans lui, le thème garde un fond uni et un logo dessiné en 3D.
 4. Dans WordPress : Apparence › Thèmes › Ajouter › Téléverser `carnet.zip`, activer. Puis Extensions › Ajouter › Téléverser `carnet-equipage.zip`, activer.
 5. Réglages › Général : titre « Notre Sillage », langue française, fuseau horaire, les deux adresses en `https://` (OVH les met en `http://`). Supprimer le texte et la page d'exemple.
 6. Menu **Équipage** : la ligne « Protection des fichiers internes vérifiée » doit paraître. Sinon, ne rien envoyer de confidentiel.
@@ -32,7 +33,7 @@ En plus, **Équipage › Archive** télécharge un mois en ZIP : un dossier par 
 ## Écrire
 
 - **Comme une app** : ouvrir `/ecrire/` dans Safari ou Chrome et suivre l'encadré « Mettre le carnet sur l'écran d'accueil ». L'icône ouvre « Écrire » en plein écran. Sur iPhone, installer avant de se connecter : l'app ne partage pas la connexion de Safari, et le lien de l'e-mail s'ouvre dans Safari, donc y recopier le code. Une icône choisie dans Réglages › Général › Icône du site remplace celle du carnet.
-- **Au téléphone** : `/ecrire/`. Texte, photos, vidéos, voix enregistrée sur place, sons, PDF, GPX, liens YouTube ou Vimeo. 2 Go au plus par fichier. Sans réseau, l'envoi attend et reprend où il en était, page ouverte. Le texte commencé reste sur l'appareil ; les fichiers sont à rajouter si la page se ferme.
+- **Au téléphone** : `/ecrire/`. On choisit le moment (navigation, escale, péripétie…), on écrit quelques lignes, et « Ajouter ma position sur la carte » place le récit sur le trajet. Texte, photos, vidéos, voix enregistrée sur place, sons, PDF, GPX, liens YouTube ou Vimeo. 2 Go au plus par fichier. Sans réseau, l'envoi attend et reprend où il en était, page ouverte. Le texte commencé reste sur l'appareil ; les fichiers sont à rajouter si la page se ferme.
 - **À l'ordinateur** : l'éditeur WordPress, avec le bloc « Équipage seulement ».
 - **À plusieurs** : chaque équipier peut compléter les textes et brouillons des autres. WordPress garde les versions et signale si quelqu'un modifie déjà le texte. Les auteurs sont cités ensemble. Un équipier ne supprime que ses textes et n'a pas accès aux réglages.
 
@@ -44,7 +45,8 @@ En plus, **Équipage › Archive** télécharge un mois en ZIP : un dossier par 
 | Texte « L'équipage » (privé dans WordPress) | non | oui |
 | Note ou fichier « Équipage seulement » dans un texte public | non | oui |
 | Nom du lieu | suit le texte | oui |
-| Coordonnées GPS | jamais | oui |
+| Trajet sur la carte | non, sauf si le responsable l'ouvre : textes publics, à un kilomètre près | oui |
+| Coordonnées GPS exactes | jamais | oui |
 | Photo d'origine en grande taille | jamais | oui |
 
 - La page « Écrire » propose « L'équipage » d'abord. **L'éditeur WordPress et son app proposent « Public »** : vérifier la visibilité avant de publier. Un brouillon commencé pour l'équipage reste interne à sa première publication.
@@ -52,6 +54,12 @@ En plus, **Équipage › Archive** télécharge un mois en ZIP : un dossier par 
 - Lieu et appareil sont retirés des photos JPEG montrées au public, et effacés des PNG, WebP et vidéos à l'envoi. Une vidéo dont la trace GPS ne s'efface pas (caméra d'action) reste réservée à l'équipage. Un PDF ou un GPX est publié tel quel.
 - Une extension de cache de pages doit ignorer les personnes connectées. Un hébergement sans Apache (Nginx seul) ne convient pas.
 - Désactiver l'extension repasse en interne les textes publics qui ont une note d'équipage : les republier ensuite à la main.
+
+## La carte
+
+- L'accueil pose le récit sur une carte fournie avec l'extension (Natural Earth, domaine public) : aucun service extérieur, aucun suivi des visiteurs (la vue 3D fait exception). Elle avance avec la lecture. Les côtes sont justes à 350 m environ : elle raconte, elle ne sert pas à naviguer.
+- Les étapes sont les textes qui ont une position, reliées en ligne droite. **Équipage › Trajet sur la carte** décide qui voit le trajet, et relie une page « voyage » de Bottle Earth : le carnet trace alors la route qu'elle publie (relue une fois par heure) et propose « Film du voyage ». Cette page-là est publique, avec trois jours de retard, quel que soit le réglage du carnet.
+- **Vue 3D** : le trajet, les photos des étapes et celle du bateau sur le globe de Google. Il faut une clé Google Maps à part, collée dans **Équipage › Trajet sur la carte**, limitée dans Google Cloud à « Maps JavaScript API » et à `https://notresillage.com/*`. Google compte chaque globe créé (« Immersive Maps » : 5 000 gratuits par mois, puis 7 $ les 1 000 ; tarif lu le 31/12/2026) : poser un quota quotidien dans Google Cloud. Rien n'est demandé à Google avant l'accord de la personne.
 
 ## Limites connues
 
@@ -70,10 +78,11 @@ node essais/essai.mjs
 
 ## Licence
 
-GPL 2.0 ou ultérieure, comme WordPress l'exige d'une extension ou d'un thème diffusés. Polices Alegreya Sans sous licence OFL.
+GPL 2.0 ou ultérieure, comme WordPress l'exige d'une extension ou d'un thème diffusés. Polices Newsreader et Barlow sous licence OFL. Leaflet sous licence BSD. Fonds de carte Natural Earth, domaine public.
 
 ## Historique
 
+- **v0.4** : nouveau thème : photo d'accueil, puis récits par journée posés sur la carte du voyage ; page « Écrire » simplifiée ; route de Bottle Earth et globe 3D de Google.
 - **v0.3** : le carnet s'installe sur l'écran d'accueil ; logo (l'arrière du bateau et son sillage) ; lien vers UpdraftPlus corrigé ; guide OVH complété.
 - **v0.2** : dépôt à part, titre « Notre Sillage », adresse notresillage.com, hébergement partagé avec montroc.fr.
 - **v0.1** : première version, non mise en ligne. Adresse décidée : un domaine à part.

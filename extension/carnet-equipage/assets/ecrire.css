@@ -1,4 +1,4 @@
-.ce { --bleu: #12485f; --jaune: #ecc55c; --trait: #c3d0d6; display: grid; gap: 1.25rem; }
+.ce { --bleu: #0b2536; --jaune: #ff7a59; --trait: #c9d5db; display: grid; gap: 1.25rem; }
 .ce p { margin: 0; }
 .ce [hidden] { display: none !important; }
 .ce-champ { display: grid; gap: .35rem; }
@@ -27,7 +27,7 @@
 .ce-qui { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .6rem; margin: 0; padding: 0; border: 0; }
 .ce-qui legend { margin-bottom: .35rem; }
 .ce-qui label { display: flex; gap: .7rem; align-items: flex-start; padding: .8rem; border: 1.5px solid var(--trait); border-radius: 10px; font-weight: 400; cursor: pointer; }
-.ce-qui label:has(:checked) { border-color: var(--bleu); background: #eef4f6; }
+.ce-qui label:has(:checked) { border-color: var(--bleu); background: #eaf3f5; }
 .ce-qui b { display: block; }
 .ce-qui input { margin-top: .4em; accent-color: var(--bleu); }
 .ce-plus summary { min-height: 44px; font-weight: 700; cursor: pointer; }
@@ -37,11 +37,19 @@
 .est-erreur { color: #a5281b; font-weight: 700; }
 .ce-fin { display: flex; flex-wrap: wrap; gap: .6rem; }
 .ce-fin button { flex: 1 1 14rem; }
-.ce-publier { min-height: 52px; border: 0; border-radius: 10px; background: var(--jaune); color: #12313f; font: inherit; font-weight: 700; cursor: pointer; }
+.ce-publier { min-height: 52px; border: 0; border-radius: 10px; background: var(--jaune); color: #0b2536; font: inherit; font-weight: 700; cursor: pointer; }
 .ce button:disabled { opacity: .55; cursor: default; }
 .ce-brouillons { padding-left: 1.2rem; }
-.carnet-installer { margin: 0 0 1.5rem; padding: .4rem 1rem; border: 1.5px solid #12485f; border-radius: 10px; background: #eef4f6; }
+.carnet-installer { margin: 0 0 1.5rem; padding: .4rem 1rem; border: 1.5px solid #0b2536; border-radius: 10px; background: #eaf3f5; }
 .carnet-installer summary { display: list-item; min-height: 44px; line-height: 44px; font-weight: 700; cursor: pointer; }
 .carnet-installer p { margin: .3rem 0 .9rem; }
 .carnet-installer[hidden], .carnet-installer [hidden] { display: none; }
 @media (display-mode: standalone), (hover: hover) and (pointer: fine) { .carnet-installer { display: none; } }
+.ce-genre { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; border: 0; }
+.ce-genre legend { margin-bottom: .5rem; }
+.ce-genre label { position: relative; }
+.ce-genre input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ce-genre span { display: flex; align-items: center; min-height: 46px; box-sizing: border-box; padding: 0 1.1rem; border: 1.5px solid var(--trait); border-radius: 99px; background: #fff; font-weight: 600; }
+.ce-genre :checked + span { border-color: var(--bleu); background: var(--bleu); color: #fff; }
+.ce-genre :focus-visible + span { outline: 3px solid var(--jaune); outline-offset: 2px; }
+.ce-ou { display: grid; gap: .7rem; }

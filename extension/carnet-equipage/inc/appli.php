@@ -6,7 +6,7 @@ namespace Carnet;
  * Le carnet s'installe sur l'écran d'accueil comme une app : son icône ouvre « Écrire » en plein écran.
  * Sur iPhone, l'app ne partage pas la connexion de Safari : on installe d'abord, on se connecte ensuite.
  */
-const COULEUR = '#12485f';
+const COULEUR = '#0b2536';
 
 /** L'icône du site choisie dans WordPress, sinon celle du carnet. */
 function icone(int $taille): string

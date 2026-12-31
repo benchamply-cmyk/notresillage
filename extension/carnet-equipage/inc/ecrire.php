@@ -19,9 +19,10 @@ add_shortcode('carnet_ecrire', function (): string {
     echo aide_installation();
     ?>
     <form id="carnet-ecrire" class="ce" novalidate>
-        <p class="ce-champ"><label for="ce-titre">Titre</label><input id="ce-titre" name="titre" maxlength="200" autocomplete="off"></p>
-        <p class="ce-champ"><label for="ce-texte">Texte</label><textarea id="ce-texte" name="texte" rows="7"></textarea>
-        <small>Un lien YouTube, Vimeo ou autre, seul sur sa ligne, devient un lecteur.</small></p>
+        <fieldset class="ce-genre"><legend>Quel moment ?</legend>
+            <?php foreach (rubriques() as $i => $c) printf('<label><input type="radio" name="rubrique" value="%d"%s><span>%s</span></label>', $c->term_id, checked($i, 0, false), esc_html($c->name)); ?>
+        </fieldset>
+        <p class="ce-champ"><label for="ce-texte">Que s'est-il passé ?</label><textarea id="ce-texte" name="texte" rows="6" placeholder="Quelques lignes suffisent."></textarea></p>
 
         <div class="ce-boutons">
             <label class="ce-ajout">Photos et vidéos<input type="file" data-fichiers accept="image/*,video/*" multiple></label>
@@ -29,6 +30,11 @@ add_shortcode('carnet_ecrire', function (): string {
             <label class="ce-ajout">Son ou document<input type="file" data-fichiers accept="audio/*,.pdf,.gpx,.doc,.docx,.xls,.xlsx,.odt,.ods,.zip" multiple></label>
         </div>
         <ul class="ce-liste" data-liste></ul>
+
+        <div class="ce-ou">
+            <p class="ce-champ"><label for="ce-lieu">Où êtes-vous ?</label><input id="ce-lieu" name="lieu" maxlength="120" autocomplete="off" placeholder="Un port, un mouillage, au large de…"></p>
+            <p><button type="button" class="ce-ajout" data-position>Ajouter ma position sur la carte</button> <span data-coords></span></p>
+        </div>
 
         <fieldset class="ce-qui"><legend>Qui peut lire ?</legend>
             <label><input type="radio" name="visible" value="equipage" checked><span><b>L'équipage</b>Il faut être connecté.</span></label>
@@ -38,12 +44,9 @@ add_shortcode('carnet_ecrire', function (): string {
         <p class="ce-champ" data-si-public hidden><label for="ce-note">Note pour l'équipage</label><textarea id="ce-note" name="note" rows="3"></textarea>
         <small>Elle accompagne le texte, mais le public ne la voit jamais.</small></p>
 
-        <details class="ce-plus"><summary>Lieu, date et rubrique</summary>
-            <p class="ce-champ"><label for="ce-lieu">Lieu</label><input id="ce-lieu" name="lieu" maxlength="120" autocomplete="off"></p>
-            <p><button type="button" class="ce-ajout" data-position>Ajouter ma position</button> <span data-coords></span><br>
-            <small>Les coordonnées ne sont montrées qu'à l'équipage. Le nom du lieu suit le réglage du texte.</small></p>
+        <details class="ce-plus"><summary>Titre et date</summary>
+            <p class="ce-champ"><label for="ce-titre">Titre, si vous en voulez un</label><input id="ce-titre" name="titre" maxlength="200" autocomplete="off"></p>
             <p class="ce-champ"><label for="ce-date">Date du récit, si ce n'est pas maintenant</label><input id="ce-date" name="date" type="datetime-local"></p>
-            <p class="ce-champ"><label for="ce-rubrique">Rubrique</label><?php wp_dropdown_categories(['id' => 'ce-rubrique', 'name' => 'rubrique', 'hide_empty' => false, 'hierarchical' => true, 'selected' => (int)get_option('default_category')]); ?></p>
         </details>
 
         <p class="ce-etat" role="status" data-etat></p>
@@ -68,6 +71,16 @@ add_action('rest_api_init', function (): void {
     register_rest_route('carnet/v1', '/morceau', ['methods' => 'POST', 'callback' => __NAMESPACE__ . '\\recevoir_morceau', 'permission_callback' => $droit]);
     register_rest_route('carnet/v1', '/texte', ['methods' => 'POST', 'callback' => __NAMESPACE__ . '\\recevoir_texte', 'permission_callback' => $droit]);
 });
+
+/** La rubrique par défaut d'abord, puis l'ordre de création. @return \WP_Term[] */
+function rubriques(): array
+{
+    $d = (int)get_option('default_category');
+    $l = get_terms(['taxonomy' => 'category', 'hide_empty' => false, 'orderby' => 'term_id']);
+    if (!is_array($l)) return [];
+    usort($l, fn(\WP_Term $a, \WP_Term $b): int => ($b->term_id === $d) <=> ($a->term_id === $d));
+    return $l;
+}
 
 function dossier_envois(): string { $d = wp_upload_dir()['basedir'] . '/carnet-envois'; wp_mkdir_p($d); return $d; }
 function erreur(string $m, int $code = 400): \WP_Error { return new \WP_Error('carnet', $m, ['status' => $code]); }

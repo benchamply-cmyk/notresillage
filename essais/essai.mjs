@@ -82,13 +82,13 @@ verifier('cinq essais au plus, même avec le bon code ensuite', (await poster({ 
 
 /* ---- Écrire un texte public, réseau coupé en route ---- */
 await p.screenshot({ path: join(D, 'ecrire-vide.png'), fullPage: true });
-await p.fill('[name=titre]', "Départ <b>d'essai</b>");
+await p.click('.ce-plus summary'); await p.fill('[name=titre]', "Départ <b>d'essai</b>");
 await p.fill('[name=texte]', 'Premier jour en mer.\nDeuxième ligne <script>alert(1)</script>\n\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ');
 await p.check('[value=public]');
 await p.fill('[name=note]', 'La clef du coffre est dans la xylophonerie.');
 await p.reload();
 verifier('texte commencé retrouvé après rechargement', (await p.inputValue('[name=texte]')).startsWith('Premier jour'));
-await p.click('.ce-plus summary'); await p.fill('[name=lieu]', 'Belle-Île'); await p.click('[data-position]');
+await p.fill('[name=lieu]', 'Belle-Île'); await p.click('[data-position]');
 await p.waitForFunction(() => document.querySelector('[data-coords]').textContent.includes('47.4735'));
 let morceaux = 0, coupe = 0;
 await p.route('**/carnet/v1/morceau*', async r => {
@@ -157,6 +157,44 @@ verifier('photo réservée lue par l’équipage', (await zoe.request.get(F.inte
 for (const x of ['/wp-content/uploads/', '/wp-content/uploads/.htaccess', '/wp-content/uploads/..%2f..%2fwp-config.php', '/wp-content/uploads/carnet-envois/', '/?carnet_fichier=1'])
   verifier('chemin fermé : ' + x, [403, 404].includes((await lire(SITE + x)).s), (await lire(SITE + x)).s);
 
+/* ---- Trajet : à l'équipage, puis au public si le responsable l'ouvre ---- */
+const trajet = async q => { const o = (await (await q.request.get(SITE + '/')).text()).match(/CARNET_ROUTE=(.*?);\n/); return JSON.parse(o[1]); };
+verifier('trajet complet pour l’équipage', (await trajet(zoe)).etapes.some(e => e.pos[0] === 47.4735 && e.nom === 'Belle-Île'));
+verifier('trajet fermé au public', (await trajet(visiteur)).etapes.length === 0);
+const lue = JSON.parse(php(`echo wp_json_encode(Carnet\\lire_trace('{"voyage":{"lines":[{"points":[[47.123456,-3.2],[91,0],["x",1],[46.5,-4]],"times":[20,1,2,10]}]}}'));`));
+verifier('route de Bottle Earth lue dans l’ordre', JSON.stringify(lue) === '[[46.5,-4,10],[47.123456,-3.2,20]]', JSON.stringify(lue));
+verifier('route illisible ignorée', php(`echo count(Carnet\\lire_trace('<html>')) + count(Carnet\\lire_trace('{"voyage":null}'));`) === '0');
+await pc.goto(SITE + '/wp-admin/admin.php?page=carnet');
+await pc.fill('[name=voyage]', 'https://bottle-earth.com/voyage'); await pc.fill('[name=cle_google]', 'cle-d-essai-sans-valeur'); await pc.check('[name=trajet][value=public]'); await pc.click('text=Enregistrer'); await pc.waitForSelector('.notice-success');
+const interne = wp('post', 'create', '--post_title=Mouillage secret', '--post_status=private', '--porcelain'); wp('post', 'meta', 'update', interne, '_carnet_position', '46.12345,-4.54321');
+php(`set_transient('carnet_trace_' . md5('https://bottle-earth.com/voyage'), [[47.123456, -3.2, 20], [46.5, -4.0, 10]], 3600);`);
+const ouvert = await trajet(visiteur);
+verifier('trajet public arrondi, sans texte interne', ouvert.etapes.length === 1 && ouvert.etapes[0].pos.join() === '47.47,-3.1' && ouvert.trace[0].join() === '47.12,-3.2,20', JSON.stringify(ouvert.etapes));
+await v.goto(SITE + '/'); await v.waitForSelector('.carnet-repere');
+verifier('lien vers la page 3D', await v.isVisible('text=Film du voyage'));
+await v.waitForFunction(() => { const c = [...document.querySelectorAll('.carnet-route canvas')]; return c.length && c.some(x => x.getContext('2d').getImageData(5, 5, 1, 1).data[3] === 255); });
+await v.screenshot({ path: join(D, 'accueil-public.png'), fullPage: true });
+/* Google n'est pas joint pendant l'essai : un faux répond à sa place, avec les mêmes noms. */
+let google = 0;
+await visiteur.route('https://maps.googleapis.com/**', r => { google++; return r.fulfill({ contentType: 'text/javascript', body: `
+  const base = n => { class E extends HTMLElement { constructor(o) { super(); for (const k in o) Object.defineProperty(this, k, { value: o[k], writable: true, configurable: true }); } flyCameraTo(o) { (window.vols ??= []).push(o.endCamera); } } customElements.define(n, E); return E; };
+  window.google = { maps: { importLibrary: async () => ({ Map3DElement: base('gmp-map-3d'), Polyline3DElement: base('gmp-polyline-3d'), MarkerInteractiveElement: base('gmp-marker-3d-interactive') }) } };
+  carnetGoogle();` }); });
+await v.click('[data-globe]');
+await v.screenshot({ path: join(D, 'globe-accord.png') });
+verifier('rien demandé à Google sans accord', google === 0 && (await v.textContent('.carnet-globe')).includes('adresse IP'));
+await v.click('text=Ouvrir la vue 3D'); await v.waitForSelector('gmp-map-3d', { state: 'attached' });
+verifier('globe : route, étape et photo du bateau', await v.evaluate(() => document.querySelector('gmp-polyline-3d').path.length >= 2 && document.querySelectorAll('gmp-marker-3d-interactive').length === 2 && !!document.querySelector('.est-bateau').src));
+await v.click('text=Voir le bateau');
+verifier('globe : la caméra va au bateau', await v.evaluate(() => vols[0].range === 3000 && Number.isFinite(vols[0].center.lat)));
+await v.click('text=Revenir au carnet'); await v.click('[data-globe]');
+verifier('un seul globe par page', google === 1 && await v.locator('gmp-map-3d').count() === 1 && await v.isVisible('.carnet-globe'));
+await v.click('text=Revenir au carnet');
+await pc.goto(SITE + '/wp-admin/admin.php?page=carnet'); await pc.check('[name=trajet][value=equipage]'); await pc.click('text=Enregistrer'); await pc.waitForSelector('.notice-success');
+const referme = await trajet(visiteur);
+verifier('trajet refermé', referme.google === '' && referme.etapes.length + referme.trace.length === 0 && !(await lire(SITE + '/')).o.toString().includes('bottle-earth'));
+wp('post', 'delete', interne, '--force');
+
 /* ---- Repasser le texte en interne ferme aussi ses fichiers ---- */
 wp('post', 'update', id, '--post_status=private');
 verifier('texte repassé en interne : page et photos fermées', (await lire(lien)).s === 404 && (await lire(F.petite.u)).s === 404);
@@ -183,7 +221,7 @@ verifier('l’équipier ouvre l’éditeur', (await zoe.request.get(`${SITE}/wp-
 verifier('envoi fermé au public', (await fetch(SITE + '/wp-json/carnet/v1/texte', { method: 'POST' })).status === 401);
 const refus = await p.goto(SITE + '/ecrire/').then(() => p.evaluate(async () => { const r = await fetch(CARNET.api + 'morceau?cle=' + '0'.repeat(8) + '-0000-0000-0000-' + '0'.repeat(12) + '&nom=x.php&debut=0&total=5', { method: 'POST', headers: { 'X-WP-Nonce': CARNET.jeton, 'Content-Type': 'application/octet-stream' }, body: '<?php' }); return r.status; }));
 verifier('fichier PHP refusé', refus === 415, refus);
-await p.fill('[name=titre]', 'À finir'); await p.click('[data-brouillon]'); await p.waitForURL('**/post.php*');
+await p.click('.ce-plus summary'); await p.fill('[name=titre]', 'À finir'); await p.click('[data-brouillon]'); await p.waitForURL('**/post.php*');
 const idb = wp('post', 'list', '--post_status=draft', '--field=ID', '--posts_per_page=1');
 await pc.goto(SITE + '/ecrire/'); verifier('brouillon commun visible des autres', (await pc.textContent('.ce-brouillons')).includes('À finir'));
 

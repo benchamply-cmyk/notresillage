@@ -1,15 +1,23 @@
 <!-- wp:template-part {"slug":"tete","tagName":"header"} /-->
 
-<!-- wp:group {"tagName":"main","style":{"spacing":{"padding":{"top":"2.5rem","left":"1.1rem","right":"1.1rem"},"margin":{"top":"0"}}},"layout":{"type":"constrained"}} -->
-<main class="wp-block-group" style="margin-top:0;padding-top:2.5rem;padding-right:1.1rem;padding-left:1.1rem"><!-- wp:query {"query":{"inherit":true}} -->
-<div class="wp-block-query"><!-- wp:post-template {"className":"carnet-liste","style":{"spacing":{"blockGap":"2.5rem"}}} -->
-<!-- wp:post-title {"isLink":true} /-->
+<!-- wp:group {"tagName":"main","className":"carnet-une","layout":{"type":"default"}} -->
+<main class="wp-block-group carnet-une"><!-- wp:carnet/accueil /-->
 
-<!-- wp:carnet/entete /-->
+<!-- wp:group {"anchor":"carnet","className":"carnet-bord","layout":{"type":"default"}} -->
+<div class="wp-block-group carnet-bord" id="carnet"><!-- wp:carnet/route /-->
 
-<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"3/2","sizeSlug":"large","style":{"border":{"radius":"10px"}}} /-->
+<!-- wp:group {"className":"carnet-fil","layout":{"type":"default"}} -->
+<div class="wp-block-group carnet-fil"><!-- wp:query {"query":{"inherit":true}} -->
+<div class="wp-block-query"><!-- wp:post-template {"className":"carnet-liste"} -->
+<!-- wp:carnet/jour /-->
 
-<!-- wp:post-excerpt {"moreText":"Lire la suite","excerptLength":45} /-->
+<!-- wp:group {"className":"carnet-moment","layout":{"type":"default"}} -->
+<div class="wp-block-group carnet-moment"><!-- wp:carnet/entete /-->
+
+<!-- wp:post-title {"isLink":true,"level":3} /-->
+
+<!-- wp:post-content /--></div>
+<!-- /wp:group -->
 <!-- /wp:post-template -->
 
 <!-- wp:query-pagination {"layout":{"type":"flex","justifyContent":"space-between"}} -->
@@ -23,7 +31,9 @@
 <p>Rien à lire ici pour le moment.</p>
 <!-- /wp:paragraph -->
 <!-- /wp:query-no-results --></div>
-<!-- /wp:query --></main>
+<!-- /wp:query --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></main>
 <!-- /wp:group -->
 
 <!-- wp:template-part {"slug":"pied","tagName":"footer"} /-->

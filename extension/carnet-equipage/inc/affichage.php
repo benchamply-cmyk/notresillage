@@ -17,8 +17,9 @@ function menu(): string
         $l['Mon compte'] = admin_url('profile.php');
         $l['Se déconnecter'] = wp_logout_url(home_url('/'));
     } else $l["Espace équipage"] = wp_login_url(home_url('/ecrire/'));
-    $h = '';
-    foreach ($l as $nom => $url) $h .= '<a href="' . esc_url($url) . '"' . ($nom === 'Écrire' ? ' class="est-action"' : '') . '>' . esc_html($nom) . '</a>';
+    $h = $reste = '';
+    foreach ($l as $nom => $url) ${in_array($nom, ['Écrire', 'Espace équipage'], true) ? 'h' : 'reste'} .= '<a href="' . esc_url($url) . '"' . ($nom === 'Écrire' ? ' class="est-action"' : '') . '>' . esc_html($nom) . '</a>';
+    if ($reste !== '') $h .= "<details><summary>Équipage</summary><div>$reste</div></details>";
     return "<nav class=\"carnet-menu\" aria-label=\"Équipage\">$h</nav>";
 }
 
@@ -28,14 +29,18 @@ function entete(array $a, string $c, \WP_Block $b): string
     if (!$p || $p->post_type !== 'post' || post_password_required($p)) return '';
     $noms = array_map('esc_html', auteurs($p));
     $fin = count($noms) > 1 ? ' et ' . array_pop($noms) : '';
-    $bouts = [esc_html((string)get_the_date('', $p)), 'par ' . implode(', ', $noms) . $fin];
+    // Dans une liste, la journée est déjà en tête : l'heure suffit.
+    $quand = is_singular() ? esc_html((string)get_the_date('', $p)) : '<a class="carnet-heure" href="' . esc_url((string)get_permalink($p)) . '">' . esc_html((string)get_the_date('G \h i', $p)) . '</a>';
+    $genre = get_the_category($p->ID)[0] ?? null;
+    $bouts = [$quand, 'par ' . implode(', ', $noms) . $fin];
     $lieu = (string)get_post_meta($p->ID, '_carnet_lieu', true);
     if ($lieu !== '') $bouts[] = esc_html($lieu);
     $pos = (string)get_post_meta($p->ID, '_carnet_position', true);
-    if (est_equipage() && $pos !== '') {
+    if (est_equipage() && $pos !== '' && is_singular()) {
         [$lat, $lon] = explode(',', $pos);
         $bouts[] = '<a href="' . esc_url("https://www.openstreetmap.org/?mlat=$lat&mlon=$lon#map=10/$lat/$lon") . '" rel="noreferrer">' . esc_html(str_replace(',', ', ', $pos)) . '</a>';
     }
     $badge = $p->post_status === 'private' ? '<span class="carnet-badge">Équipage seulement</span> ' : '';
+    if ($genre) $badge = '<span class="carnet-genre est-' . esc_attr($genre->slug) . '">' . esc_html($genre->name) . "</span> $badge";
     return "<p class=\"carnet-entete\">$badge" . implode(' · ', $bouts) . '</p>';
 }

@@ -32,6 +32,7 @@ function inviter(string $nom, string $email): string
 function tableau(): void
 {
     $messages = [
+        'trajet' => ['success', 'Réglage du trajet enregistré.'],
         'invite' => ['success', 'Compte créé, invitation envoyée.'], 'sans-mail' => ['warning', "Compte créé, mais l'e-mail n'est pas parti. Donnez vous-même l'adresse du site à la personne, puis vérifiez l'envoi des e-mails : sans eux, pas de code de connexion."],
         'existe' => ['error', 'Cette adresse a déjà un compte.'], 'incomplet' => ['error', 'Il faut un prénom et une adresse e-mail complète.'], 'echec' => ['error', "Le compte n'a pas pu être créé."],
     ];
@@ -48,6 +49,16 @@ function tableau(): void
     foreach (get_users(['role__in' => ['administrator', 'editor', 'equipier']]) as $u)
         printf('<li><a href="%s">%s</a>, %s</li>', esc_url(get_edit_user_link($u->ID)), esc_html($u->display_name), $u->has_cap('manage_options') ? 'responsable' : 'équipier');
     echo '</ul><p><a href="' . esc_url(admin_url('users.php')) . '">Retirer un compte ou changer son rôle</a></p>';
+
+    $ouvert = (bool)get_option('carnet_trajet_public');
+    echo '<h2>Trajet sur la carte</h2><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="carnet_trajet">';
+    wp_nonce_field('carnet_trajet');
+    echo '<p><label><input type="radio" name="trajet" value="equipage"' . checked($ouvert, false, false) . '> L\'équipage seulement</label><br><label><input type="radio" name="trajet" value="public"' . checked($ouvert, true, false) . '> Tout le monde : textes publics seulement, à un kilomètre près</label></p>'
+        . '<p class="description">Un trajet public à jour dit aussi où est le bateau, et que vos maisons sont vides.</p>'
+        . '<p><label>Page « voyage » de Bottle Earth <input type="url" name="voyage" class="regular-text" placeholder="https://bottle-earth.com/voyage" value="' . esc_attr((string)get_option('carnet_voyage_3d')) . '"></label></p>'
+        . '<p class="description">Facultatif. Le carnet trace alors la route que ce site a publiée, avec ses trois jours de retard, et propose « Film du voyage ». Cette page-là est visible par tous.</p>'
+        . '<p><label>Clé Google Maps pour la vue 3D <input name="cle_google" class="regular-text" autocomplete="off" value="' . esc_attr((string)get_option('carnet_cle_google')) . '"></label></p>'
+        . '<p class="description">Facultatif. Une clé à part, limitée dans Google Cloud à « Maps JavaScript API » et au site ' . esc_html(home_url('/*')) . '. Les personnes qui voient le trajet peuvent lire cette clé : c\'est cette limite qui la protège. Google compte chaque globe ouvert.</p><p><button class="button">Enregistrer</button></p></form>';
 
     echo '<h2>Sauvegarde du site</h2>';
     $d = get_option('updraft_last_backup');
