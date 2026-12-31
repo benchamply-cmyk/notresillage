@@ -38,7 +38,8 @@
   function dessiner(lib, scene) {
     var chemin = R.chemin.map(function (p) { return { lat: p.lat, lng: (p.lng % 360 + 540) % 360 - 180 }; }), fin = chemin[chemin.length - 1];
     carte = new lib.Map3DElement(Object.assign(vue(), { mode: 'HYBRID', language: 'fr', description: 'Le trajet sur le globe', defaultUIHidden: true }));
-    var voler = function (v, ms) {
+    var ordre = 0, voler = function (v, ms) {
+      ordre++;
       // La position lue chez Google a des accesseurs qu'une copie simple ne garde pas.
       var p = carte.center;
       carte.flyCameraTo({ endCamera: Object.assign({ center: { lat: p.lat, lng: p.lng, altitude: p.altitude }, range: carte.range, tilt: carte.tilt, heading: carte.heading }, v), durationMillis: calme ? 0 : ms || 500 });
@@ -57,12 +58,12 @@
     });
     var bateau = fin && R.modele && lib.Model3DElement;
     if (bateau) {
-      // Il grandit quand on s'éloigne, sinon il disparaîtrait à quelques centaines de mètres.
+      // Pour Google, le sol du large est le fond de la mer : le bateau se pose au niveau zéro, pas au sol. Il grandit quand on s'éloigne, sinon il disparaîtrait à quelques centaines de mètres.
       var taille = function () { return Math.min(20000, Math.max(1, carte.range / 350)); };
       var avant = chemin.slice(0, -1).reverse().find(function (p) { return p.lat !== fin.lat || p.lng !== fin.lng; }) || fin;
       var cap = Math.atan2((((fin.lng - avant.lng) % 360 + 540) % 360 - 180) * Math.cos(fin.lat * Math.PI / 180), fin.lat - avant.lat) * 180 / Math.PI;
       // Un fichier glTF a sa hauteur sur l'axe Y ; Google attend la hauteur sur Z, d'où les 270°.
-      var coque = new lib.Model3DElement({ src: R.modele, position: { lat: fin.lat, lng: fin.lng, altitude: 0 }, altitudeMode: 'CLAMP_TO_GROUND', orientation: { heading: (cap + 630) % 360, tilt: 270, roll: 0 }, scale: taille() });
+      var coque = new lib.Model3DElement({ src: R.modele, position: { lat: fin.lat, lng: fin.lng, altitude: 0 }, altitudeMode: 'ABSOLUTE', orientation: { heading: (cap + 630) % 360, tilt: 270, roll: 0 }, scale: taille() });
       carte.append(coque);
       carte.addEventListener('gmp-rangechange', function () { coque.scale = taille(); });
     } else if (fin && R.bateau) poser({ position: { lat: fin.lat, lng: fin.lng }, nom: 'Le bateau' }, R.bateau, 'carnet-globe-photo est-bateau', pres(fin));
@@ -73,12 +74,24 @@
     carte.addEventListener('gmp-steadychange', function (e) { if (e.isSteady) fini(); });
     carte.addEventListener('gmp-error', refuser);
     var b = function (t, nom, f) { var x = el('button', { type: 'button', textContent: t, title: nom, onclick: f }); x.setAttribute('aria-label', nom); return x; };
+    // D'abord à la verticale : Google donne alors l'altitude du sol sous le bateau, qui peut être à quai ou à terre.
+    var approcher = function () {
+      var ms = calme ? 0 : 3000, la = function (h) { return { lat: fin.lat, lng: fin.lng, altitude: h }; };
+      voler({ center: la(0), range: 2500, tilt: 0, heading: 0 }, ms);
+      var moi = ordre;
+      setTimeout(function () {
+        if (!carte || ordre !== moi) return;
+        var h = Math.max(0, carte.center.altitude || 0);
+        coque.position = la(h);
+        voler({ center: la(h + 9), range: 130, tilt: 72, heading: 0 }, 2500);
+      }, ms + 900);
+    };
     var barre = el('div', { className: 'carnet-globe-barre' }, [
       b('+', 'Zoomer', function () { voler({ range: carte.range / 1.8 }); }), b('−', 'Dézoomer', function () { voler({ range: Math.min(LOIN, carte.range * 1.8) }); }),
       b('◢', "Incliner, jusqu'à l'horizon, puis remettre à plat", function () { voler({ tilt: [45, 67, 82].find(function (t) { return t > carte.tilt + 5; }) || 0 }); }), b('N', 'Remettre le nord en haut', function () { voler({ heading: 0 }); }),
     ]);
     var bas = el('div', { className: 'carnet-globe-bas' }, [b('Tout le trajet', 'Tout le trajet', function () { voler(vue(), 2000); })]);
-    if (fin) bas.append(b('Voir le bateau', 'Voir le bateau', function () { voler(Object.assign(pres(fin), { range: bateau ? 130 : 3000, tilt: bateau ? 72 : 65 }), 3500); }));
+    if (fin) bas.append(b('Voir le bateau', 'Voir le bateau', bateau ? approcher : function () { voler(Object.assign(pres(fin), { range: 3000 }), 3500); }));
     scene.replaceChildren(carte, barre, bas);
   }
   function refus(lib) { try { new lib.MarkerInteractiveElement({ position: { lat: 0, lng: 0 } }); return false; } catch (e) { return true; } }

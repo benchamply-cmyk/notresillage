@@ -94,7 +94,7 @@ GPL 2.0 ou ultérieure, comme WordPress l'exige d'une extension ou d'un thème d
 
 ## Historique
 
-- **v0.8** : la vue 3D s'ouvre aussi quand un récit n'a pas de photo ; extension 0.5.1.
+- **v0.8** : vue 3D corrigée avec le vrai Google : récits sans photo, bateau posé au niveau de la mer, message distinct d'un refus de clé ; extension 0.5.1.
 - **v0.7** : le bateau en 3D sur le globe de Google ; message clair si Google refuse la clé ; extension 0.5.0.
 - **v0.6** : météo, mer, heure à bord et fiches d'escales, ajoutées seules aux récits qui ont une position ; extension 0.4.0.
 - **v0.5** : fonds marins corrigés au large (Atlantique, Pacifique) ; extension 0.3.1.
