@@ -1,0 +1,19 @@
+.carnet-meteo { display: flex; flex-wrap: wrap; gap: .4rem; margin: -.6rem 0 1.25rem; padding: 0; list-style: none; font-size: .95rem; }
+.carnet-meteo li { padding: .15em .75em; border-radius: 99px; background: #eaf3f5; color: #35505d; }
+.carnet-meteo li::first-letter { text-transform: uppercase; }
+.carnet-heure { white-space: nowrap; }
+.carnet-escale { margin-block: 1.5rem; padding: 1.1rem 1.3rem; border-radius: 14px; background: #eaf3f5; color: #0b2536; }
+.carnet-escale h2 { margin: 0; font-size: 1.35rem; }
+.carnet-escale p { margin: .2rem 0 0; }
+.carnet-escale dl { display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; margin: .8rem 0 0; }
+.carnet-escale dt { color: #526874; font-size: .9rem; }
+.carnet-escale dd { margin: 0; font-weight: 600; }
+.carnet-escale-notes { margin-top: .8rem; }
+.carnet-escale summary { display: list-item; min-height: 44px; margin-top: .5rem; line-height: 44px; font-weight: 700; cursor: pointer; }
+.carnet-escale label { display: grid; gap: .35rem; margin-top: .6rem; font-weight: 700; }
+.carnet-escale input, .carnet-escale textarea { width: 100%; box-sizing: border-box; padding: .7rem .8rem; border: 1px solid #b9c9cf; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-weight: 400; }
+.carnet-escale small { color: #4a616c; }
+.carnet-escale button { min-height: 48px; margin-top: .6rem; padding: 0 1.4rem; border: 0; border-radius: 10px; background: #ff7a59; color: #0b2536; font: inherit; font-weight: 700; cursor: pointer; }
+.carnet-escale :focus-visible { outline: 3px solid #ff7a59; outline-offset: 2px; }
+.carnet-sources { margin: 0; padding: .8rem 1.1rem 1.2rem; color: #526874; font-size: .85rem; text-align: center; }
+.carnet-sources a { color: inherit; }

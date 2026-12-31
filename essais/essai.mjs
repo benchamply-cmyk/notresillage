@@ -30,6 +30,22 @@ writeFileSync(join(D, 'trace.gpx'), '<?xml version="1.0"?><gpx version="1.1"><wp
 verifier('la photo d’essai contient une position', readFileSync(join(D, 'petite.jpg')).includes('APPAREIL-SECRET'));
 verifier('la vidéo d’essai contient une position', readFileSync(join(D, 'film.mov')).includes('+47.4735'));
 
+/* ---- Open-Meteo et OpenStreetMap ne sont pas joints pendant l'essai : un faux répond, avec leurs réponses relevées le 31/12/2026 ---- */
+execFileSync('docker', ['exec', '-i', 'carnet-web', 'sh', '-c', 'cat > wp-content/mu-plugins/faux-services.php; touch /tmp/appels.log; chmod 666 /tmp/appels.log'], { input: `<?php
+add_filter('pre_http_request', function ($n, $a, $u) {
+    $h = parse_url($u, PHP_URL_HOST);
+    if (!preg_match('/open-meteo|nominatim/', $h)) return $n;
+    file_put_contents('/tmp/appels.log', "$u\\n", FILE_APPEND);
+    if (get_option('essai_panne')) return ['response' => ['code' => 503], 'body' => '', 'headers' => []];
+    parse_str(parse_url($u, PHP_URL_QUERY), $q);
+    $large = abs((float)($q['lon'] ?? 0)) > 20;
+    $r = str_contains($h, 'marine') ? ['hourly' => ['time' => [1], 'wave_height' => [2.56], 'wave_period' => [8.65], 'swell_wave_height' => [1.9], 'swell_wave_direction' => [178], 'sea_surface_temperature' => [19.2]]]
+        : (str_contains($h, 'open-meteo') ? ['hourly' => ['time' => [1], 'temperature_2m' => [18.1], 'weather_code' => [3], 'wind_speed_10m' => [17.2], 'wind_gusts_10m' => [26.0], 'wind_direction_10m' => [94]]]
+        : (str_contains($u, '/reverse') ? ($large ? ['error' => 'Unable to geocode'] : ['address' => ['village' => 'Le Palais', 'country' => 'France', 'country_code' => 'fr']])
+        : [['type' => 'bar', 'name' => 'Marina', 'lat' => '47.4735', 'lon' => '-3.0967'], ['osm_type' => 'way', 'osm_id' => 77, 'type' => 'marina', 'name' => 'Port-Témoin', 'lat' => '47.4740', 'lon' => '-3.0960', 'extratags' => ['vhf' => '9', 'website' => 'javascript:alert(1)']], ['osm_type' => 'way', 'osm_id' => 78, 'type' => 'marina', 'name' => 'Port-Lointain', 'lat' => '47.50', 'lon' => '-3.0960']]));
+    return ['response' => ['code' => 200], 'body' => json_encode($r), 'headers' => []];
+}, 20, 3);` });
+
 const nav = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 const erreurs = [];
 const contexte = async (o = {}) => { const c = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', geolocation: { latitude: 47.4735, longitude: -3.0967 }, permissions: ['geolocation', 'microphone'], ...o }); c.setDefaultTimeout(12000); c.on('weberror', e => erreurs.push(e.error().message)); return c; };
@@ -195,6 +211,42 @@ const referme = await trajet(visiteur);
 verifier('trajet refermé', referme.google === '' && referme.etapes.length + referme.trace.length === 0 && !(await lire(SITE + '/')).o.toString().includes('bottle-earth'));
 wp('post', 'delete', interne, '--force');
 
+/* ---- Météo, heure à bord et escale ---- */
+const releve = async i => { for (let n = 0; n < 40; n++) { if (wp('post', 'meta', 'list', i, '--keys=_carnet_releve_fini', '--format=count') === '1') return true; await new Promise(f => setTimeout(f, 500)); } return false; };
+verifier('le relevé se fait seul après l’envoi', await releve(id));
+const appels = () => dans('cat', '/tmp/appels.log').trim().split('\n').filter(Boolean);
+verifier('position arrondie chez les services', appels().length === 4 && appels().every(u => /latitude=47\.5&longitude=-3\.1&|lat=47\.47&lon=-3\.1(&|$)|viewbox=/.test(u) && !u.includes('47.4735')), appels().join('\n'));
+await p.goto(lien);
+const [entete, fiche] = [await p.textContent('.carnet-meteo'), await p.textContent('.carnet-escale')];
+verifier('météo et mer du moment', ['18 °C, couvert', "vent d'est 17 nœuds, force 5, rafales 26", 'vagues 2,6 m toutes les 9 s', 'houle de sud 1,9 m', 'eau 19 °C'].every(x => entete.includes(x)), entete);
+verifier('fiche du port le plus proche', fiche.includes('Port-Témoin') && fiche.includes('Le Palais, France') && fiche.includes('VHF9') && !(await p.content()).includes('javascript:alert'), fiche);
+verifier('heure à bord', / à bord/.test(await p.textContent('.carnet-entete')));
+verifier('sources citées', (await p.textContent('.carnet-sources')).includes('Open-Meteo') && (await p.textContent('.carnet-sources')).includes('OpenStreetMap'));
+await p.click('.carnet-escale summary'); await p.fill('.carnet-escale textarea', 'Douches à la capitainerie <b>zygomatique</b>'); await p.screenshot({ path: join(D, 'escale-saisie.png'), fullPage: true });
+await p.click('text=Enregistrer la fiche'); await p.waitForSelector('.carnet-escale-notes');
+verifier('fiche complétée par un équipier', (await p.innerHTML('.carnet-escale-notes')).match(/capitainerie zygomatique/));
+await p.screenshot({ path: join(D, 'escale.png'), fullPage: true });
+const public1 = (await lire(lien)).o.toString();
+verifier('public : météo, sans escale ni heure à bord', public1.includes('17 nœuds') && !/Port-Témoin|Le Palais|zygomatique| à bord</.test(public1));
+wp('option', 'update', 'carnet_trajet_public', '1');
+const public2 = (await lire(lien)).o.toString();
+verifier('trajet ouvert : escale visible, notes et contacts réservés', public2.includes('Port-Témoin') && !/zygomatique|VHF|Compléter la fiche|Modifier la fiche/.test(public2));
+wp('option', 'update', 'carnet_trajet_public', '0');
+const envoyer = (d) => p.evaluate(async d => { const u = '00000000-0000-4000-8000-' + String(Math.floor(Math.random() * 1e12)).padStart(12, '0'); const r = await fetch(CARNET.api + 'texte', { method: 'POST', headers: { 'X-WP-Nonce': CARNET.jeton, 'Content-Type': 'application/json' }, body: JSON.stringify({ cle: u, texte: 'Essai du relevé', visible: 'equipage', ...d }) }); return (await r.json()).id; }, d);
+await p.goto(SITE + '/ecrire/');
+const auLarge = await envoyer({ lat: 36.5, lon: -35.2, date: '2026-06-01T21:00', decalage: 120 });
+verifier('la date saisie suit l’heure du téléphone', wp('post', 'get', auLarge, '--field=post_date') === '2026-06-01 23:00:00', wp('post', 'get', auLarge, '--field=post_date'));
+await p.goto(`${SITE}/?p=${auLarge}`); verifier('relevé au large', await releve(auLarge));
+await p.goto(`${SITE}/?p=${auLarge}`);
+verifier('au large : fuseau nautique, archives météo, pas d’escale', (await p.textContent('.carnet-entete')).includes('21 h 00 à bord') && appels().some(u => u.includes('historical-forecast-api') && u.includes('2026-06-01T23')) && !(await p.$('.carnet-escale')), await p.textContent('.carnet-entete'));
+wp('option', 'update', 'essai_panne', '1');
+await p.goto(SITE + '/ecrire/'); const muet = await envoyer({ lat: 47.4735, lon: -3.0967 });
+wp('eval', `Carnet\\relever(${muet});`);
+verifier('services muets : le récit paraît, un nouvel essai est prévu', (await p.goto(`${SITE}/?p=${muet}`)).status() === 200 && !(await p.$('.carnet-meteo')) && php(`echo wp_next_scheduled('carnet_releve', [${muet}]) ? 'oui' : 'non';`) === 'oui');
+wp('option', 'delete', 'essai_panne'); wp('post', 'delete', auLarge, muet, '--force');
+const fuseaux = JSON.parse(php(`echo wp_json_encode(array_map(fn($x) => Carnet\\fuseau([$x[0], $x[1]], ['cc' => $x[2]]), [[48.6,-4.5,'fr'],[14.6,-61.0,'fr'],[38.53,-28.63,'pt'],[28.1,-15.4,'es'],[16.9,-25.0,'cv'],[36.5,-35.2,''],[-20,179,'']]));`));
+verifier('fuseaux', fuseaux.join() === 'Europe/Paris,America/Martinique,Atlantic/Azores,Atlantic/Canary,Atlantic/Cape_Verde,-02:00,+12:00', fuseaux.join());
+
 /* ---- Repasser le texte en interne ferme aussi ses fichiers ---- */
 wp('post', 'update', id, '--post_status=private');
 verifier('texte repassé en interne : page et photos fermées', (await lire(lien)).s === 404 && (await lire(F.petite.u)).s === 404);
@@ -245,7 +297,7 @@ const noms = execFileSync('python3', ['-c', `
 import sys,zipfile
 z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None
 print("\\n".join(z.namelist())); t=[n for n in z.namelist() if n.endswith("texte.html") and "Départ" in n][0]; print("PAGE", z.read(t).decode().replace("\\n"," "))`, join(D, 'archive.zip')], { encoding: 'utf8' });
-verifier('archive complète', ['petite.jpg', 'grande.jpg', 'interne.jpg', 'film.mov', 'son.mp3', 'trace.gpx', 'sommaire.txt'].every(x => noms.includes(x)) && noms.includes('xylophonerie'), noms.slice(0, 1500));
+verifier('archive complète', ['petite.jpg', 'grande.jpg', 'interne.jpg', 'film.mov', 'son.mp3', 'trace.gpx', 'sommaire.txt'].every(x => noms.includes(x)) && noms.includes('xylophonerie') && noms.includes('zygomatique') && noms.includes('17 nœuds'), noms.slice(0, 1500));
 verifier('la page archivée ne dépend plus du site', !noms.split('PAGE')[1].includes('/wp-content/uploads/'), noms.split('PAGE')[1].match(/.{60}wp-content\/uploads.{60}/)?.[0]);
 
 /* ---- Trop d'essais de mot de passe, puis désactivation ---- */

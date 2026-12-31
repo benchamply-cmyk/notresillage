@@ -1,4 +1,4 @@
-# SILLAGE — Notre Sillage, carnet d'équipage — v0.5 — INT
+# SILLAGE — Notre Sillage, carnet d'équipage — v0.6 — INT
 
 Le carnet de bord de l'équipage, pour https://notresillage.com : un blog de voyage écrit à plusieurs, sur WordPress. Le site tourne sur un hébergement avec PHP et base de données (GitHub garde le code, il ne fait pas tourner WordPress). Rien n'est mis en ligne automatiquement depuis ce dépôt.
 
@@ -46,6 +46,9 @@ En plus, **Équipage › Archive** télécharge un mois en ZIP : un dossier par 
 | Note ou fichier « Équipage seulement » dans un texte public | non | oui |
 | Nom du lieu | suit le texte | oui |
 | Trajet sur la carte | non, sauf si le responsable l'ouvre : textes publics, à un kilomètre près | oui |
+| Météo et état de la mer | suit le texte | oui |
+| Heure à bord, port de l'escale | comme le trajet | oui |
+| Contacts et notes d'une fiche d'escale | jamais | oui |
 | Coordonnées GPS exactes | jamais | oui |
 | Photo d'origine en grande taille | jamais | oui |
 
@@ -60,6 +63,15 @@ En plus, **Équipage › Archive** télécharge un mois en ZIP : un dossier par 
 - L'accueil pose le récit sur une carte fournie avec l'extension (Natural Earth, domaine public) : aucun service extérieur, aucun suivi des visiteurs (la vue 3D fait exception). Elle avance avec la lecture. Les côtes sont justes à 350 m environ : elle raconte, elle ne sert pas à naviguer.
 - Les étapes sont les textes qui ont une position, reliées en ligne droite. **Équipage › Trajet sur la carte** décide qui voit le trajet, et relie une page « voyage » de Bottle Earth : le carnet trace alors la route qu'elle publie (relue une fois par heure) et propose « Film du voyage ». Cette page-là est publique, avec trois jours de retard, quel que soit le réglage du carnet.
 - **Vue 3D** : le trajet, les photos des étapes et celle du bateau sur le globe de Google. Il faut une clé Google Maps à part, collée dans **Équipage › Trajet sur la carte**, limitée dans Google Cloud à « Maps JavaScript API » et à `https://notresillage.com/*`. Google compte chaque globe créé (« Immersive Maps » : 5 000 gratuits par mois, puis 7 $ les 1 000 ; tarif lu le 31/12/2026) : poser un quota quotidien dans Google Cloud. Rien n'est demandé à Google avant l'accord de la personne.
+
+## Météo, heure à bord et escales
+
+Un récit qui a une position reçoit, quelques instants après l'envoi, un relevé rangé avec lui. L'équipage n'a rien à remplir. Si un service ne répond pas, le récit paraît quand même et le carnet réessaie plus tard.
+
+- **Météo et mer** : modèles d'[Open-Meteo](https://open-meteo.com/), à l'heure du récit, position arrondie à dix kilomètres. Gratuit et sans clé tant que le site reste [non commercial](https://open-meteo.com/en/terms), sans publicité ni abonnement. Rien avant 2022. Ces valeurs racontent, elles ne servent pas à naviguer.
+- **Heure à bord** : calculée par le carnet. Près d'une terre, un fuseau du pays ; au large, le fuseau nautique, en heures entières. Une date saisie dans « Écrire » suit l'heure du téléphone.
+- **Escale** : port de plaisance à moins de 2,5 km et commune, d'après [OpenStreetMap](https://www.openstreetmap.org/copyright), position arrondie à un kilomètre ; deux demandes par récit, selon les [règles de Nominatim](https://operations.osmfoundation.org/policies/nominatim/). La fiche paraît sur la page du récit. L'équipage y corrige le nom et ajoute ses notes ; elle resservira aux récits suivants dans le même port. Sans port proche, seuls les récits de la rubrique « Escales » ont une fiche.
+- Le pied de page cite ces deux sources, comme leurs licences le demandent : ne pas le retirer.
 
 ## Limites connues
 
@@ -82,6 +94,7 @@ GPL 2.0 ou ultérieure, comme WordPress l'exige d'une extension ou d'un thème d
 
 ## Historique
 
+- **v0.6** : météo, mer, heure à bord et fiches d'escales, ajoutées seules aux récits qui ont une position ; extension 0.4.0.
 - **v0.5** : fonds marins corrigés au large (Atlantique, Pacifique) ; extension 0.3.1.
 - **v0.4** : nouveau thème : photo d'accueil, puis récits par journée posés sur la carte du voyage ; page « Écrire » simplifiée ; route de Bottle Earth et globe 3D de Google.
 - **v0.3** : le carnet s'installe sur l'écran d'accueil ; logo (l'arrière du bateau et son sillage) ; lien vers UpdraftPlus corrigé ; guide OVH complété.

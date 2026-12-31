@@ -179,6 +179,7 @@
       while (fichiers.some(function (f) { return !f.id && !f.erreur; })) await new Promise(function (ok) { setTimeout(ok, 300); });
       if (fichiers.some(function (f) { return f.erreur; })) throw new Error("Un fichier n'est pas passé. Réessayez ou retirez-le.");
       var d = { cle: cleTexte, brouillon: enBrouillon, visible: form.visible.value, rubrique: Number(form.rubrique.value), lat: position && position.lat, lon: position && position.lon,
+        decalage: form.date.value ? new Date(form.date.value).getTimezoneOffset() : null,
         fichiers: fichiers.map(function (f) { return { id: f.id, sorte: f.sorte, legende: f.li.querySelector('input[type=text]').value, interne: f.li.querySelector('.ce-interne input').checked }; }) };
       CHAMPS.forEach(function (c) { d[c] = form[c].value; });
       var r = await demander(C.api + 'texte', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }, function () { dire("Pas de réseau. L'envoi reprendra tout seul, gardez cette page ouverte."); });
