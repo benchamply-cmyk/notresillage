@@ -180,23 +180,42 @@ function ciel(?float $code): string
     return '';
 }
 
-/** En court, dans une liste : l'air, le vent, les vagues. @return list<string> */
+/** Le relevé en une à trois phrases ; en court, dans une liste, une seule. @return list<string> */
 function meteo_en_mots(\WP_Post $p, bool $court = false): array
 {
     $r = lire_releve($p);
-    $n = fn(float $x, int $d = 0): string => number_format($x, $d, ',', '');
+    // « + 0 » : pas de « -0 ».
+    $n = fn(float $x, int $d = 0): string => number_format(round($x, $d) + 0, $d, ',', '');
+    [$a, $m] = [$r['meteo'] ?? [], $r['mer'] ?? []];
     $o = [];
-    if ($m = $r['meteo'] ?? []) {
-        // « + 0 » : pas de « -0 ».
-        $o[] = implode(', ', array_filter([$n(round($m['air']) + 0) . ' °C', ciel($m['ciel'])]));
-        $o[] = 'vent ' . ($m['de'] === null ? '' : de(rose($m['de'])) . ' ') . $n($m['vent']) . ' nœuds' . ($court ? '' : ', force ' . force_vent($m['vent'])) . (!$court && $m['rafales'] !== null && $m['rafales'] >= $m['vent'] + 5 ? ', rafales ' . $n($m['rafales']) : '');
+    if ($a) {
+        $v = round($a['vent']);
+        $o[] = $v < 1 ? 'Pas de vent' : 'Vent ' . ($a['de'] === null ? 'de ' : de(rose($a['de'])) . ', ') . $n($v) . ($v < 2 ? ' nœud' : ' nœuds')
+            . ($court ? '' : ', force ' . force_vent($v) . ($a['rafales'] !== null && $a['rafales'] >= $v + 5 ? ', rafales à ' . $n($a['rafales']) : ''));
     }
-    if ($m = $r['mer'] ?? []) {
-        $o[] = 'vagues ' . $n($m['vagues'], 1) . ' m' . ($court || $m['periode'] === null ? '' : ' toutes les ' . $n($m['periode']) . ' s');
-        if (!$court && $m['houle'] !== null && $m['houle'] >= .5) $o[] = 'houle ' . ($m['de'] === null ? '' : de(rose($m['de'])) . ' ') . $n($m['houle'], 1) . ' m';
-        if (!$court && $m['eau'] !== null) $o[] = 'eau ' . $n(round($m['eau']) + 0) . ' °C';
-    }
-    return $o;
+    if ($m) $o[] = 'Vagues de ' . $n($m['vagues'], 1) . ' m' . ($court || $m['periode'] === null ? '' : ' toutes les ' . $n($m['periode']) . ' s')
+        . (!$court && $m['houle'] !== null && $m['houle'] >= .5 ? ', houle ' . ($m['de'] === null ? '' : de(rose($m['de'])) . ' ') . 'de ' . $n($m['houle'], 1) . ' m' : '');
+    if ($a) $o[] = $court ? $n($a['air']) . ' °C' : implode(', ', array_filter([ucfirst(ciel($a['ciel'])), $n($a['air']) . " °C dans l'air"])) . (($m['eau'] ?? null) === null ? '' : ' et ' . $n($m['eau']) . " °C dans l'eau");
+    if ($court && $o) return [implode(', ', array_map(fn(string $x, int $i): string => $i ? lcfirst($x) : $x, $o, array_keys($o))) . '.'];
+    return array_map(fn(string $x): string => "$x.", $o);
+}
+
+/** Le bas du récit devient la mer du moment : une crête aussi haute que les vagues, une aiguille dans le sens du vent. */
+function mer_html(\WP_Post $p, bool $court): string
+{
+    $mots = meteo_en_mots($p, $court);
+    if (!$mots) return '';
+    $r = lire_releve($p);
+    $h = min(17, 2 + 5 * (float)($r['mer']['vagues'] ?? 0));
+    $crete = function (float $h, int $pas, int $depart): string {
+        $d = "M$depart 18";
+        for ($x = $depart; $x < 1200; $x += $pas) $d .= sprintf('q%d %.1F %d 0t%d 0', $pas / 4, -$h, $pas / 2, $pas / 2);
+        return $d . 'V41H0Z';
+    };
+    $de = ($r['meteo']['vent'] ?? 0) >= 1 ? $r['meteo']['de'] ?? null : null;
+    return '<div class="carnet-mer' . ($court ? ' est-court' : '') . '"><svg class="carnet-crete" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="' . $crete($h, 240, -90) . '"/><path d="' . $crete($h * .8, 300, 0) . '"/></svg>'
+        . ($de === null ? '' : '<svg class="carnet-vent" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5"/><path d="M24 1.5v5M24 41.5v5M1.5 24h5M41.5 24h5"/><path class="est-aiguille" transform="rotate(' . (int)round($de + 180) . ' 24 24)" d="M24 9l6.5 27L24 31.5 17.5 36z"/></svg>')
+        . '<p>' . esc_html((string)preg_replace(['/(\d) (?=°C|m\b|s\b|nœud)/u', '/force (?=\d)/'], ["$1\u{a0}", "force\u{a0}"], implode(' ', $mots))) . '</p></div>';
 }
 
 /** La fiche d'un port sert à tous les récits qui y passent ; un mouillage sans port garde la sienne. */
@@ -210,34 +229,37 @@ function escale(\WP_Post $p): ?array
     return ['cle' => $cle, 'nom' => ($main['nom'] ?? '') ?: ($port['nom'] ?? '') ?: (string)get_post_meta($p->ID, '_carnet_lieu', true) ?: ($l['ville'] ?? ''), 'ou' => implode(', ', array_unique(array_filter([$l['ville'] ?? '', $l['pays'] ?? '']))), 'port' => $port, 'notes' => (string)($main['notes'] ?? '')];
 }
 
-/** Sous l'en-tête d'un récit : la météo pour tous ; l'escale selon la règle du trajet ; ses contacts et ses notes, à l'équipage seul. */
-function releve_html(\WP_Post $p): string
-{
-    $mots = meteo_en_mots($p, !is_singular());
-    $e = trajet_visible() ? escale($p) : null;
-    $h = $mots ? '<ul class="carnet-meteo" aria-label="Météo du moment"><li>' . implode('</li><li>', array_map('esc_html', $mots)) . '</li></ul>' : '';
-    if ($e && is_singular()) $h .= fiche_escale($p, $e);
-    if ($h === '') return '';
+/** À la fin d'un récit : la météo pour tous ; l'escale selon la règle du trajet ; ses contacts et ses notes, à l'équipage seul. */
+add_filter('render_block_core/post-content', function (string $h, array $b, \WP_Block $i): string {
+    $p = get_post($i->context['postId'] ?? get_the_ID());
+    if (!$p || $p->post_type !== 'post' || post_password_required($p)) return $h;
+    $seul = is_singular();
+    $mer = mer_html($p, !$seul);
+    $fiche = $seul && trajet_visible() && ($e = escale($p)) ? fiche_escale($p, $e) : '';
+    if ($mer . $fiche === '') return $h;
     wp_enqueue_style('carnet-releve', plugins_url('assets/releve.css', FICHIER), [], VERSION);
-    sources($mots !== [], $e && is_singular() && !empty(lire_releve($p)['lieu']));
-    return $h;
-}
+    sources($mer !== '', $fiche !== '' && !empty(lire_releve($p)['lieu']));
+    return $h . $fiche . $mer;
+}, 10, 3);
 
 function fiche_escale(\WP_Post $p, array $e): string
 {
     $equipage = est_equipage();
     if ($e['nom'] === '' && !$equipage) return '';
-    $h = '<aside class="carnet-escale"><h2>' . esc_html($e['nom'] ?: 'Escale') . '</h2>' . ($e['ou'] !== '' ? '<p>' . esc_html($e['ou']) . '</p>' : '');
+    $h = '<aside class="carnet-escale" aria-label="Escale"><h2>' . esc_html($e['nom'] ?: 'Escale') . '</h2>' . ($e['ou'] !== '' ? '<p class="carnet-escale-ou">' . esc_html($e['ou']) . '</p>' : '');
     if ($equipage) {
-        $l = [];
-        foreach (['vhf' => 'VHF', 'places' => 'Places', 'tel' => 'Téléphone'] as $c => $nom) if (!empty($e['port'][$c])) $l[] = "<div><dt>$nom</dt><dd>" . esc_html($e['port'][$c]) . '</dd></div>';
-        if (!empty($e['port']['site'])) $l[] = '<div><dt>Site</dt><dd><a href="' . esc_url($e['port']['site']) . '" rel="noopener noreferrer">' . esc_html((string)wp_parse_url($e['port']['site'], PHP_URL_HOST)) . '</a></dd></div>';
-        if ($l) $h .= '<dl>' . implode('', $l) . '</dl>';
+        $t = $e['port'];
+        $l = array_filter([
+            empty($t['vhf']) ? '' : 'VHF ' . esc_html($t['vhf']), empty($t['places']) ? '' : esc_html($t['places']) . ' places',
+            empty($t['tel']) ? '' : '<a href="' . esc_url('tel:' . preg_replace('/[^\d+]/', '', $t['tel']), ['tel']) . '">' . esc_html($t['tel']) . '</a>',
+            empty($t['site']) ? '' : '<a href="' . esc_url($t['site']) . '" rel="noopener noreferrer">' . esc_html((string)wp_parse_url($t['site'], PHP_URL_HOST)) . '</a>',
+        ]);
+        if ($l) $h .= '<p>' . implode(' · ', $l) . '</p>';
         if ($e['notes'] !== '') $h .= '<div class="carnet-escale-notes">' . wpautop(esc_html($e['notes'])) . '</div>';
-        if (current_user_can('edit_post', $p->ID)) $h .= '<details><summary>' . ($e['notes'] === '' ? 'Compléter la fiche' : 'Modifier la fiche') . '</summary><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">'
+        if (current_user_can('edit_post', $p->ID)) $h .= '<details><summary>' . ($e['notes'] === '' ? 'Ajouter nos bonnes adresses' : 'Modifier') . '</summary><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">'
             . '<input type="hidden" name="action" value="carnet_escale"><input type="hidden" name="recit" value="' . $p->ID . '">' . wp_nonce_field('carnet_escale_' . $p->ID, '_wpnonce', false, false)
-            . '<p><label>Nom de l\'escale<input name="nom" maxlength="120" value="' . esc_attr($e['nom']) . '"></label></p>'
-            . '<p><label>Bon à savoir<textarea name="notes" rows="4" maxlength="4000" placeholder="Prix, eau, douches, courses, bonnes adresses…">' . esc_textarea($e['notes']) . '</textarea></label><small>Le public ne voit jamais ces notes.</small></p><p><button type="submit">Enregistrer la fiche</button></p></form></details>';
+            . '<label>Nom de l\'escale<input name="nom" maxlength="120" value="' . esc_attr($e['nom']) . '"></label>'
+            . '<label>Bon à savoir<textarea name="notes" rows="4" maxlength="4000" placeholder="Prix, eau, douches, courses, bonnes tables…">' . esc_textarea($e['notes']) . '</textarea></label><small>Le public ne voit jamais ces notes.</small><button type="submit">Enregistrer</button></form></details>';
     }
     return $h . '</aside>';
 }

@@ -55,7 +55,7 @@ function creer_archive(string $mois): string
         $mots = '';
         foreach (get_comments(['post_id' => $p->ID, 'status' => 'approve', 'order' => 'ASC']) as $c)
             $mots .= '<li><b>' . esc_html($c->comment_author) . '</b> : ' . esc_html($c->comment_content) . '</li>';
-        $infos = array_filter([mysql2date('j F Y, H:i', $p->post_date), implode(', ', auteurs($p)), (string)get_post_meta($p->ID, '_carnet_lieu', true), (string)get_post_meta($p->ID, '_carnet_position', true), heure_a_bord($p), implode(' ; ', meteo_en_mots($p)), $etat]);
+        $infos = array_filter([mysql2date('j F Y, H:i', $p->post_date), implode(', ', auteurs($p)), (string)get_post_meta($p->ID, '_carnet_lieu', true), (string)get_post_meta($p->ID, '_carnet_position', true), heure_a_bord($p), implode(' ', meteo_en_mots($p)), $etat]);
         $escale = escale($p);
         $escale = $escale && $escale['nom'] !== '' ? '<h2>' . esc_html($escale['nom']) . '</h2><p>' . esc_html($escale['ou']) . '</p>' . wpautop(esc_html($escale['notes'])) : '';
         $zip->addFromString("$dossier/texte.html", '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>' . esc_html($p->post_title)

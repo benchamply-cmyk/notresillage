@@ -44,5 +44,5 @@ function entete(array $a, string $c, \WP_Block $b): string
     }
     $badge = $p->post_status === 'private' ? '<span class="carnet-badge">Équipage seulement</span> ' : '';
     if ($genre) $badge = '<span class="carnet-genre est-' . esc_attr($genre->slug) . '">' . esc_html($genre->name) . "</span> $badge";
-    return "<p class=\"carnet-entete\">$badge" . implode(' · ', $bouts) . '</p>' . releve_html($p);
+    return "<p class=\"carnet-entete\">$badge" . implode(' · ', $bouts) . '</p>';
 }

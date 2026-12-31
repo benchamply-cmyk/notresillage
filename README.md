@@ -68,9 +68,9 @@ En plus, **Équipage › Archive** télécharge un mois en ZIP : un dossier par 
 
 Un récit qui a une position reçoit, quelques instants après l'envoi, un relevé rangé avec lui. L'équipage n'a rien à remplir. Si un service ne répond pas, le récit paraît quand même et le carnet réessaie plus tard.
 
-- **Météo et mer** : modèles d'[Open-Meteo](https://open-meteo.com/), à l'heure du récit, position arrondie à dix kilomètres. Gratuit et sans clé tant que le site reste [non commercial](https://open-meteo.com/en/terms), sans publicité ni abonnement. Rien avant 2022. Ces valeurs racontent, elles ne servent pas à naviguer.
+- **Météo et mer** : une phrase au bas du récit, sur une mer dont la crête suit la hauteur des vagues ; l'aiguille montre où va le vent. modèles d'[Open-Meteo](https://open-meteo.com/), à l'heure du récit, position arrondie à dix kilomètres. Gratuit et sans clé tant que le site reste [non commercial](https://open-meteo.com/en/terms), sans publicité ni abonnement. Rien avant 2022. Ces valeurs racontent, elles ne servent pas à naviguer.
 - **Heure à bord** : calculée par le carnet. Près d'une terre, un fuseau du pays ; au large, le fuseau nautique, en heures entières. Une date saisie dans « Écrire » suit l'heure du téléphone.
-- **Escale** : port de plaisance à moins de 2,5 km et commune, d'après [OpenStreetMap](https://www.openstreetmap.org/copyright), position arrondie à un kilomètre ; deux demandes par récit, selon les [règles de Nominatim](https://operations.osmfoundation.org/policies/nominatim/). La fiche paraît sur la page du récit. L'équipage y corrige le nom et ajoute ses notes ; elle resservira aux récits suivants dans le même port. Sans port proche, seuls les récits de la rubrique « Escales » ont une fiche.
+- **Escale** : port de plaisance à moins de 2,5 km et commune, d'après [OpenStreetMap](https://www.openstreetmap.org/copyright), position arrondie à un kilomètre ; deux demandes par récit, selon les [règles de Nominatim](https://operations.osmfoundation.org/policies/nominatim/). La fiche paraît à la fin du récit. L'équipage y corrige le nom et ajoute ses notes ; elle resservira aux récits suivants dans le même port. Sans port proche, seuls les récits de la rubrique « Escales » ont une fiche.
 - Le pied de page cite ces deux sources, comme leurs licences le demandent : ne pas le retirer.
 
 ## Limites connues
