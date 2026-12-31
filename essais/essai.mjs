@@ -50,6 +50,18 @@ verifier('invitation envoyée', courriels().some(m => m.to === 'zoe@essai.test' 
 const zoe = await contexte(), p = await zoe.newPage();
 await p.goto(SITE + '/ecrire/');
 verifier('« Écrire » fermée sans connexion', !(await p.$('#carnet-ecrire')));
+const manifeste = JSON.parse((await lire(await p.getAttribute('link[rel=manifest]', 'href'))).o);
+verifier('app installable', manifeste.display === 'standalone' && manifeste.start_url === SITE + '/ecrire/' && manifeste.icons.length === 3);
+for (const i of manifeste.icons) { const o = (await lire(i.src)).o; verifier('icône ' + i.sizes, o.readUInt32BE(16) + 'x' + o.readUInt32BE(20) === i.sizes); }
+verifier('icône iPhone', (await lire(await p.getAttribute('link[rel=apple-touch-icon]', 'href'))).s === 200);
+const cdp = await zoe.newCDPSession(p);
+const defauts = (await cdp.send('Page.getInstallabilityErrors')).installabilityErrors.filter(e => e.errorId !== 'in-incognito');
+verifier('Chrome accepte l’installation', !defauts.length, JSON.stringify(defauts));
+await p.screenshot({ path: join(D, 'installer.png') });
+const ios = await (await contexte({ hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1' })).newPage();
+await ios.goto(SITE + '/ecrire/');
+verifier('mode d’emploi iPhone seul', await ios.isVisible('[data-iphone]') && !(await ios.isVisible('[data-android]')));
+await ios.screenshot({ path: join(D, 'installer-iphone.png') });
 await p.click('text=Se connecter'); await p.fill('#carnet-email', 'zoe@essai.test'); await p.click('text=Recevoir un code');
 await p.waitForSelector('#code');
 const code = () => courriels().filter(m => m.to === 'zoe@essai.test').at(-1).message.match(/code : (\d{8})/)[1];
@@ -76,7 +88,7 @@ await p.check('[value=public]');
 await p.fill('[name=note]', 'La clef du coffre est dans la xylophonerie.');
 await p.reload();
 verifier('texte commencé retrouvé après rechargement', (await p.inputValue('[name=texte]')).startsWith('Premier jour'));
-await p.click('summary'); await p.fill('[name=lieu]', 'Belle-Île'); await p.click('[data-position]');
+await p.click('.ce-plus summary'); await p.fill('[name=lieu]', 'Belle-Île'); await p.click('[data-position]');
 await p.waitForFunction(() => document.querySelector('[data-coords]').textContent.includes('47.4735'));
 let morceaux = 0, coupe = 0;
 await p.route('**/carnet/v1/morceau*', async r => {
@@ -179,6 +191,13 @@ wp('post', 'update', idb, '--post_status=publish');
 verifier('un brouillon d’équipage ne devient pas public par mégarde', wp('post', 'get', idb, '--field=post_status') === 'private');
 wp('post', 'update', idb, '--post_status=publish');
 verifier('le rendre public reste possible', wp('post', 'get', idb, '--field=post_status') === 'publish');
+
+/* ---- Lien vers UpdraftPlus, rangé sous Réglages ---- */
+dans('sh', '-c', `echo '<?php define("UPDRAFTPLUS_DIR", "x"); add_action("admin_menu", fn() => add_options_page("U", "U", "manage_options", "updraftplus", function () { echo "PAGE UPDRAFT"; }));' > wp-content/mu-plugins/updraft.php`);
+await pc.goto(SITE + '/wp-admin/admin.php?page=carnet');
+await pc.click('text=Régler, lancer ou restaurer');
+verifier('lien vers UpdraftPlus', (await pc.textContent('body')).includes('PAGE UPDRAFT'));
+dans('rm', 'wp-content/mu-plugins/updraft.php');
 
 /* ---- Archive ---- */
 await pc.goto(SITE + '/wp-admin/admin.php?page=carnet');

@@ -1,4 +1,4 @@
-# SILLAGE — Notre Sillage, carnet d'équipage — v0.2 — INT
+# SILLAGE — Notre Sillage, carnet d'équipage — v0.3 — INT
 
 Le carnet de bord de l'équipage, pour https://notresillage.com : un blog de voyage écrit à plusieurs, sur WordPress. Le site tourne sur un hébergement avec PHP et base de données (GitHub garde le code, il ne fait pas tourner WordPress). Rien n'est mis en ligne automatiquement depuis ce dépôt.
 
@@ -12,11 +12,11 @@ Le carnet de bord de l'équipage, pour https://notresillage.com : un blog de voy
 
 Hébergement choisi : celui de `montroc.fr` (offre Startup), où le site montroc.fr reste en place. **Ne pas toucher à ses dossiers, à sa base ni au fichier `.ovhconfig`**, commun aux deux sites. Ils partagent l'espace disque, et une faille de l'un peut exposer l'autre : garder WordPress et ses extensions à jour. Ne pas restaurer une sauvegarde OVH de tout l'hébergement pour réparer le carnet : utiliser UpdraftPlus.
 
-1. Hébergements web › `montroc.fr` : vérifier l'espace libre, qu'il reste une base de données à créer, que PHP est en 8.1 ou plus, et la date de renouvellement. Puis Mes sites › Ajouter un site : domaine existant `notresillage.com`, dossier racine `carnet` (nouveau), configuration DNS automatique, sans module. Recommencer pour `www.notresillage.com`, même dossier. Vérifier ensuite dans l'onglet SSL que les deux adresses ont un certificat actif.
+1. Hébergements web › `montroc.fr` : vérifier l'espace libre, qu'il reste une base de données à créer, que PHP est en 8.4 (le module WordPress d'OVH l'exige ; ce réglage vaut pour tous les sites de l'hébergement), et la date de renouvellement. Puis Mes sites › Ajouter un site : domaine existant `notresillage.com`, dossier racine `carnet` (nouveau), configuration DNS automatique, sans module. Recommencer pour `www.notresillage.com`, même dossier. Vérifier ensuite dans l'onglet SSL que les deux adresses ont un certificat actif.
 2. Modules › Ajouter un module : mode **Simple**, WordPress, domaine `notresillage.com`. Ce mode crée une base neuve, sans risque de choisir celle de montroc.fr. Les identifiants arrivent par e-mail.
 3. `./construire.sh` crée `dist/carnet.zip` et `dist/carnet-equipage.zip`.
 4. Dans WordPress : Apparence › Thèmes › Ajouter › Téléverser `carnet.zip`, activer. Puis Extensions › Ajouter › Téléverser `carnet-equipage.zip`, activer.
-5. Réglages › Général : titre « Notre Sillage », langue française, fuseau horaire, les deux adresses en `https://`. Supprimer le texte et la page d'exemple.
+5. Réglages › Général : titre « Notre Sillage », langue française, fuseau horaire, les deux adresses en `https://` (OVH les met en `http://`). Supprimer le texte et la page d'exemple.
 6. Menu **Équipage** : la ligne « Protection des fichiers internes vérifiée » doit paraître. Sinon, ne rien envoyer de confidentiel.
 7. Inviter une première personne et vérifier que son e-mail arrive : la connexion par code en dépend. S'il tombe dans les indésirables, installer une extension SMTP reliée à une vraie boîte, de préférence à l'adresse du nouveau domaine.
 
@@ -31,6 +31,7 @@ En plus, **Équipage › Archive** télécharge un mois en ZIP : un dossier par 
 
 ## Écrire
 
+- **Comme une app** : ouvrir `/ecrire/` dans Safari ou Chrome et suivre l'encadré « Mettre le carnet sur l'écran d'accueil ». L'icône ouvre « Écrire » en plein écran. Sur iPhone, installer avant de se connecter : l'app ne partage pas la connexion de Safari, et le lien de l'e-mail s'ouvre dans Safari, donc y recopier le code. Une icône choisie dans Réglages › Général › Icône du site remplace celle du carnet.
 - **Au téléphone** : `/ecrire/`. Texte, photos, vidéos, voix enregistrée sur place, sons, PDF, GPX, liens YouTube ou Vimeo. 2 Go au plus par fichier. Sans réseau, l'envoi attend et reprend où il en était, page ouverte. Le texte commencé reste sur l'appareil ; les fichiers sont à rajouter si la page se ferme.
 - **À l'ordinateur** : l'éditeur WordPress, avec le bloc « Équipage seulement ».
 - **À plusieurs** : chaque équipier peut compléter les textes et brouillons des autres. WordPress garde les versions et signale si quelqu'un modifie déjà le texte. Les auteurs sont cités ensemble. Un équipier ne supprime que ses textes et n'a pas accès aux réglages.
@@ -73,5 +74,6 @@ GPL 2.0 ou ultérieure, comme WordPress l'exige d'une extension ou d'un thème d
 
 ## Historique
 
+- **v0.3** : le carnet s'installe sur l'écran d'accueil ; logo (l'arrière du bateau et son sillage) ; lien vers UpdraftPlus corrigé ; guide OVH complété.
 - **v0.2** : dépôt à part, titre « Notre Sillage », adresse notresillage.com, hébergement partagé avec montroc.fr.
 - **v0.1** : première version, non mise en ligne. Adresse décidée : un domaine à part.

@@ -26,7 +26,7 @@ function inviter(string $nom, string $email): string
     $id = wp_insert_user(['user_login' => $login, 'user_email' => $email, 'display_name' => $nom, 'first_name' => $nom, 'nickname' => $nom, 'user_pass' => wp_generate_password(32), 'role' => 'equipier']);
     if (is_wp_error($id)) return 'echec';
     $site = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
-    return wp_mail($email, "Bienvenue à bord : $site", "Bonjour $nom,\n\nVous pouvez écrire dans « $site ».\n\n1. Ouvrez " . home_url('/ecrire/') . "\n2. Touchez « Se connecter » et donnez cette adresse e-mail : $email\n3. Recopiez le code reçu. Votre téléphone reste ensuite connecté six mois.\n") ? 'invite' : 'sans-mail';
+    return wp_mail($email, "Bienvenue à bord : $site", "Bonjour $nom,\n\nVous pouvez écrire dans « $site ».\n\n1. Ouvrez " . home_url('/ecrire/') . " sur votre téléphone, dans Safari (iPhone) ou Chrome (Android).\n2. Suivez l'encadré « Mettre le carnet sur l'écran d'accueil », puis ouvrez le carnet avec sa nouvelle icône.\n3. Touchez « Se connecter » et donnez cette adresse e-mail : $email\n4. Recopiez le code reçu. Votre téléphone reste ensuite connecté six mois.\n") ? 'invite' : 'sans-mail';
 }
 
 function tableau(): void
@@ -58,7 +58,7 @@ function tableau(): void
         $loin = array_filter((array)get_option('updraft_service', []), fn($s): bool => $s && $s !== 'none');
         echo '<p>' . ($quand ? 'Dernière : ' . esc_html((string)wp_date('j F Y à H:i', $quand)) . ($ok ? '.' : '. <b>Elle est trop ancienne ou a échoué.</b>') : '<b>Aucune sauvegarde faite pour le moment.</b>')
             . ($loin ? '' : ' <b>Aucune copie n\'est envoyée ailleurs</b> : si l\'hébergement est perdu, elle l\'est aussi.')
-            . ' <a href="' . esc_url(admin_url('admin.php?page=updraftplus')) . '">Régler, lancer ou restaurer</a></p>';
+            . ' <a href="' . (menu_page_url('updraftplus', false) ?: esc_url(admin_url('options-general.php?page=updraftplus'))) . '">Régler, lancer ou restaurer</a></p>';
     }
 
     global $wpdb;

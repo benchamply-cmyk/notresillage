@@ -8,7 +8,7 @@ const MORCEAU = MB_IN_BYTES;
 
 add_shortcode('carnet_ecrire', function (): string {
     if (!current_user_can('publish_posts'))
-        return '<p>Cette page est réservée à l\'équipage.</p><p><a class="wp-element-button" href="' . esc_url(wp_login_url(get_permalink() ?: '')) . '">Se connecter</a></p>';
+        return aide_installation() . '<p>Cette page est réservée à l\'équipage.</p><p><a class="wp-element-button" href="' . esc_url(wp_login_url(get_permalink() ?: '')) . '">Se connecter</a></p>';
     wp_enqueue_style('carnet-ecrire', plugins_url('assets/ecrire.css', FICHIER), [], VERSION);
     wp_enqueue_script('carnet-ecrire', plugins_url('assets/ecrire.js', FICHIER), [], VERSION, ['in_footer' => true]);
     wp_add_inline_script('carnet-ecrire', 'window.CARNET=' . wp_json_encode([
@@ -16,6 +16,7 @@ add_shortcode('carnet_ecrire', function (): string {
         'morceau' => MORCEAU, 'max' => TAILLE_MAX, 'qui' => get_current_user_id(),
     ]) . ';', 'before');
     ob_start();
+    echo aide_installation();
     ?>
     <form id="carnet-ecrire" class="ce" novalidate>
         <p class="ce-champ"><label for="ce-titre">Titre</label><input id="ce-titre" name="titre" maxlength="200" autocomplete="off"></p>

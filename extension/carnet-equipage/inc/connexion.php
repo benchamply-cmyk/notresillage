@@ -48,7 +48,7 @@ function envoyer_code(string $email): void
     update_user_meta($u->ID, '_carnet_essais', '0');
     $lien = add_query_arg(['action' => 'carnet_code', 'email' => rawurlencode($email), 'code' => $code], wp_login_url());
     $site = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
-    wp_mail($email, "$code : votre code pour $site", "Bonjour {$u->display_name},\n\nVotre code : $code\n\nOu ouvrez ce lien, puis touchez « Entrer » :\n$lien\n\nIl vaut une heure et sert une seule fois. Si vous n'avez rien demandé, ignorez ce message.\n");
+    wp_mail($email, "$code : votre code pour $site", "Bonjour {$u->display_name},\n\nVotre code : $code\n\nRecopiez-le là où vous l'avez demandé. Sur un ordinateur, vous pouvez aussi ouvrir ce lien, puis toucher « Entrer » :\n$lien\n\nIl vaut une heure et sert une seule fois. Si vous n'avez rien demandé, ignorez ce message.\n");
 }
 
 function verifier_code(string $email, string $code): ?\WP_User
