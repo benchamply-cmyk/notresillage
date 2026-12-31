@@ -1,4 +1,4 @@
-# SILLAGE — Carnet d'équipage — v0.2 — INT
+# SILLAGE — Notre Sillage, carnet d'équipage — v0.2 — INT
 
 Le carnet de bord de l'équipage, pour https://notresillage.com : un blog de voyage écrit à plusieurs, sur WordPress. Le site tourne sur un hébergement avec PHP et base de données (GitHub garde le code, il ne fait pas tourner WordPress). Rien n'est mis en ligne automatiquement depuis ce dépôt.
 
@@ -10,11 +10,11 @@ Le carnet de bord de l'équipage, pour https://notresillage.com : un blog de voy
 
 ## Installer chez OVH
 
-1. Espace client OVH › Hébergement › Multisite : ajouter `notresillage.com` et `www.notresillage.com` avec un dossier à eux (`carnet`) et le SSL. Un hébergement réservé au carnet est préférable. Sur un hébergement partagé avec un autre site, **ne pas utiliser le dossier `www`** s'il sert déjà.
+1. Choisir un hébergement avec base de données : le gratuit de 100 Mo n'en a pas, WordPress ne peut pas y tourner. Puis Espace client OVH › Hébergement › Multisite : ajouter `notresillage.com` et `www.notresillage.com` avec un dossier à eux (`carnet`) et le SSL. Un hébergement réservé au carnet est préférable. Sur un hébergement partagé avec un autre site, **ne pas utiliser le dossier `www`** s'il sert déjà.
 2. Modules en 1 clic : installer WordPress sur ce domaine, en français, de préférence dans une base séparée.
 3. `./construire.sh` crée `dist/carnet.zip` et `dist/carnet-equipage.zip`.
 4. Dans WordPress : Apparence › Thèmes › Ajouter › Téléverser `carnet.zip`, activer. Puis Extensions › Ajouter › Téléverser `carnet-equipage.zip`, activer.
-5. Réglages › Général : titre, fuseau horaire. Supprimer le texte et la page d'exemple.
+5. Réglages › Général : titre « Notre Sillage », fuseau horaire. Supprimer le texte et la page d'exemple.
 6. Menu **Équipage** : la ligne « Protection des fichiers internes vérifiée » doit paraître. Sinon, ne rien envoyer de confidentiel.
 7. Inviter une première personne et vérifier que son e-mail arrive : la connexion par code en dépend. S'il tombe dans les indésirables, installer une extension SMTP reliée à une vraie boîte, de préférence à l'adresse du nouveau domaine.
 
@@ -71,5 +71,5 @@ GPL 2.0 ou ultérieure, comme WordPress l'exige d'une extension ou d'un thème d
 
 ## Historique
 
-- **v0.2** : dépôt à part, adresse notresillage.com.
+- **v0.2** : dépôt à part, titre « Notre Sillage », adresse notresillage.com.
 - **v0.1** : première version, non mise en ligne. Adresse décidée : un domaine à part.
