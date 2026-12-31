@@ -3,14 +3,16 @@
 <!-- wp:group {"tagName":"main","style":{"spacing":{"padding":{"top":"2.5rem","left":"1.1rem","right":"1.1rem"},"margin":{"top":"0"}}},"layout":{"type":"constrained"}} -->
 <main class="wp-block-group" style="margin-top:0;padding-top:2.5rem;padding-right:1.1rem;padding-left:1.1rem"><!-- wp:query-title {"type":"search"} /-->
 <!-- wp:query {"query":{"inherit":true}} -->
-<div class="wp-block-query"><!-- wp:post-template {"className":"carnet-liste","style":{"spacing":{"blockGap":"2.5rem"}}} -->
-<!-- wp:post-title {"isLink":true} /-->
+<div class="wp-block-query"><!-- wp:post-template {"className":"carnet-liste"} -->
+<!-- wp:carnet/jour /-->
 
-<!-- wp:carnet/entete /-->
+<!-- wp:group {"className":"carnet-moment","layout":{"type":"default"}} -->
+<div class="wp-block-group carnet-moment"><!-- wp:carnet/entete /-->
 
-<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"3/2","sizeSlug":"large","style":{"border":{"radius":"10px"}}} /-->
+<!-- wp:post-title {"isLink":true,"level":3} /-->
 
-<!-- wp:post-excerpt {"moreText":"Lire la suite","excerptLength":45} /-->
+<!-- wp:post-content /--></div>
+<!-- /wp:group -->
 <!-- /wp:post-template -->
 
 <!-- wp:query-pagination {"layout":{"type":"flex","justifyContent":"space-between"}} -->

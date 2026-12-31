@@ -44,7 +44,7 @@
     publier.textContent = pub ? 'Publier pour tout le monde' : "Publier pour l'équipage";
     form.classList.toggle('est-public', pub);
     $('[data-coords]').textContent = position ? position.lat.toFixed(4) + ', ' + position.lon.toFixed(4) : '';
-    $('[data-position]').textContent = position ? 'Retirer ma position' : 'Ajouter ma position';
+    $('[data-position]').textContent = position ? 'Retirer ma position' : 'Ajouter ma position sur la carte';
   }
 
   /* ---- Demandes au serveur, reprises quand le réseau revient ---- */
@@ -171,7 +171,7 @@
     if (envoi) return;
     if (micro) { dire("Arrêtez d'abord l'enregistrement.", true); return; }
     if (fichiers.some(function (f) { return f.erreur; })) { dire("Un fichier n'est pas passé. Réessayez ou retirez-le.", true); return; }
-    if (!form.titre.value.trim() && !form.texte.value.trim() && !form.note.value.trim() && !fichiers.length) { dire('Écrivez quelques mots ou ajoutez un fichier.', true); form.titre.focus(); return; }
+    if (!form.titre.value.trim() && !form.texte.value.trim() && !form.note.value.trim() && !fichiers.length) { dire('Écrivez quelques mots ou ajoutez un fichier.', true); form.texte.focus(); return; }
     if (form.visible.value === 'public' && !enBrouillon && !confirm('Publier pour tout le monde ? Le texte sera visible sur le site public.')) return;
     envoi = true; publier.disabled = brouillon.disabled = true;
     try {

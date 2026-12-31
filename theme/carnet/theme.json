@@ -7,9 +7,10 @@
     "color": {
       "defaultPalette": false,
       "palette": [
-        { "slug": "encre", "name": "Encre", "color": "#12313F" },
-        { "slug": "ocean", "name": "Océan", "color": "#12485F" },
-        { "slug": "jaune", "name": "Jaune", "color": "#ECC55C" },
+        { "slug": "encre", "name": "Encre", "color": "#0B2536" },
+        { "slug": "ocean", "name": "Océan", "color": "#155F7D" },
+        { "slug": "corail", "name": "Corail", "color": "#FF7A59" },
+        { "slug": "ecume", "name": "Écume", "color": "#EEF4F5" },
         { "slug": "blanc", "name": "Blanc", "color": "#FFFFFF" }
       ]
     },
@@ -17,11 +18,24 @@
       "fluid": true,
       "fontFamilies": [
         {
-          "slug": "alegreya-sans", "name": "Alegreya Sans", "fontFamily": "\"Alegreya Sans\", sans-serif",
+          "slug": "barlow", "name": "Barlow", "fontFamily": "Barlow, sans-serif",
           "fontFace": [
-            { "fontFamily": "Alegreya Sans", "fontWeight": "500", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./polices/alegreya-sans-500.woff2"] },
-            { "fontFamily": "Alegreya Sans", "fontWeight": "500", "fontStyle": "italic", "fontDisplay": "swap", "src": ["file:./polices/alegreya-sans-500-italique.woff2"] },
-            { "fontFamily": "Alegreya Sans", "fontWeight": "700", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./polices/alegreya-sans-700.woff2"] }
+            { "fontFamily": "Barlow", "fontWeight": "400", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./polices/barlow-latin-400-normal.woff2"] },
+            { "fontFamily": "Barlow", "fontWeight": "400", "fontStyle": "italic", "fontDisplay": "swap", "src": ["file:./polices/barlow-latin-400-italic.woff2"] },
+            { "fontFamily": "Barlow", "fontWeight": "600 700", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./polices/barlow-latin-600-normal.woff2"] }
+          ]
+        },
+        {
+          "slug": "barlow-condensed", "name": "Barlow Condensed", "fontFamily": "'Barlow Condensed', sans-serif",
+          "fontFace": [
+            { "fontFamily": "Barlow Condensed", "fontWeight": "600", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./polices/barlow-condensed-latin-600-normal.woff2"] }
+          ]
+        },
+        {
+          "slug": "newsreader", "name": "Newsreader", "fontFamily": "Newsreader, serif",
+          "fontFace": [
+            { "fontFamily": "Newsreader", "fontWeight": "200 800", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./polices/newsreader-latin-wght-normal.woff2"] },
+            { "fontFamily": "Newsreader", "fontWeight": "200 800", "fontStyle": "italic", "fontDisplay": "swap", "src": ["file:./polices/newsreader-latin-wght-italic.woff2"] }
           ]
         }
       ]
@@ -29,17 +43,17 @@
   },
   "styles": {
     "color": { "background": "var:preset|color|blanc", "text": "var:preset|color|encre" },
-    "typography": { "fontFamily": "var:preset|font-family|alegreya-sans", "fontSize": "1.2rem", "fontWeight": "500", "lineHeight": "1.5" },
+    "typography": { "fontFamily": "var:preset|font-family|barlow", "fontSize": "1.125rem", "fontWeight": "400", "lineHeight": "1.55" },
     "spacing": { "blockGap": "1.25rem" },
     "elements": {
       "link": { "color": { "text": "var:preset|color|ocean" } },
-      "heading": { "typography": { "fontWeight": "700", "lineHeight": "1.15" }, "color": { "text": "var:preset|color|ocean" } },
+      "heading": { "typography": { "fontFamily": "var:preset|font-family|newsreader", "fontWeight": "500", "lineHeight": "1.12" }, "color": { "text": "var:preset|color|encre" } },
       "h1": { "typography": { "fontSize": "clamp(2rem, 6vw, 3rem)" } },
       "h2": { "typography": { "fontSize": "clamp(1.6rem, 4.5vw, 2.1rem)" } },
-      "button": { "color": { "background": "var:preset|color|jaune", "text": "var:preset|color|encre" }, "border": { "radius": "10px" }, "typography": { "fontWeight": "700", "fontSize": "1.1rem" } }
+      "button": { "color": { "background": "var:preset|color|corail", "text": "var:preset|color|encre" }, "border": { "radius": "99px" }, "typography": { "fontWeight": "600", "fontSize": "1.1rem" } }
     },
     "blocks": {
-      "core/site-title": { "typography": { "fontSize": "1.6rem", "fontWeight": "700" }, "elements": { "link": { "color": { "text": "var:preset|color|blanc" }, "typography": { "textDecoration": "none" } } } },
+      "core/site-title": { "typography": { "fontFamily": "var:preset|font-family|newsreader", "fontSize": "1.45rem", "fontWeight": "500" }, "elements": { "link": { "color": { "text": "var:preset|color|blanc" }, "typography": { "textDecoration": "none" } } } },
       "core/post-title": { "elements": { "link": { "typography": { "textDecoration": "none" } } } }
     }
   },
