@@ -193,19 +193,23 @@ await v.screenshot({ path: join(D, 'accueil-public.png'), fullPage: true });
 /* Google n'est pas joint pendant l'essai : un faux répond à sa place, avec les mêmes noms. */
 let google = 0;
 await visiteur.route('https://maps.googleapis.com/**', r => { google++; return r.fulfill({ contentType: 'text/javascript', body: `
-  const base = n => { class E extends HTMLElement { constructor(o) { super(); for (const k in o) Object.defineProperty(this, k, { value: o[k], writable: true, configurable: true }); } flyCameraTo(o) { (window.vols ??= []).push(o.endCamera); } } customElements.define(n, E); return E; };
-  window.google = { maps: { importLibrary: async () => ({ Map3DElement: base('gmp-map-3d'), Polyline3DElement: base('gmp-polyline-3d'), MarkerInteractiveElement: base('gmp-marker-3d-interactive') }) } };
+  const base = n => { class E extends HTMLElement { constructor(o) { super(); if (window.refus) throw new Error('refus'); for (const k in o) Object.defineProperty(this, k, { value: o[k], writable: true, configurable: true }); } flyCameraTo(o) { (window.vols ??= []).push(o.endCamera); } } customElements.define(n, E); return E; };
+  window.google = { maps: { importLibrary: async () => ({ Map3DElement: base('gmp-map-3d'), Polyline3DElement: base('gmp-polyline-3d'), MarkerInteractiveElement: base('gmp-marker-3d-interactive'), Model3DElement: base('gmp-model-3d') }) } };
   carnetGoogle();` }); });
 await v.click('[data-globe]');
 await v.screenshot({ path: join(D, 'globe-accord.png') });
 verifier('rien demandé à Google sans accord', google === 0 && (await v.textContent('.carnet-globe')).includes('adresse IP'));
 await v.click('text=Ouvrir la vue 3D'); await v.waitForSelector('gmp-map-3d', { state: 'attached' });
-verifier('globe : route, étape et photo du bateau', await v.evaluate(() => document.querySelector('gmp-polyline-3d').path.length >= 2 && document.querySelectorAll('gmp-marker-3d-interactive').length === 2 && !!document.querySelector('.est-bateau').src));
+const coque = await v.evaluate(async () => { const m = document.querySelector('gmp-model-3d'), c = document.querySelector('gmp-map-3d'), o = { cap: m.orientation.heading, loin: m.scale, route: document.querySelector('gmp-polyline-3d').path.length, etapes: document.querySelectorAll('gmp-marker-3d-interactive').length, photo: !!document.querySelector('.est-bateau') }; c.range = 130; c.dispatchEvent(new Event('gmp-rangechange')); o.pres = m.scale; const r = await fetch(m.src); o.glb = r.status + new TextDecoder().decode((await r.arrayBuffer()).slice(0, 4)); return o; });
+verifier('globe : route, étape et bateau en 3D', coque.route >= 2 && coque.etapes === 1 && !coque.photo && coque.glb === '200glTF' && coque.loin > 1 && coque.pres === 1 && coque.cap >= 0 && coque.cap < 360, JSON.stringify(coque));
 await v.click('text=Voir le bateau');
-verifier('globe : la caméra va au bateau', await v.evaluate(() => vols[0].range === 3000 && Number.isFinite(vols[0].center.lat)));
+verifier('globe : la caméra va au bateau', await v.evaluate(() => vols[0].range === 130 && Number.isFinite(vols[0].center.lat)));
 await v.click('text=Revenir au carnet'); await v.click('[data-globe]');
 verifier('un seul globe par page', google === 1 && await v.locator('gmp-map-3d').count() === 1 && await v.isVisible('.carnet-globe'));
 await v.click('text=Revenir au carnet');
+await v.reload(); await v.click('[data-globe]'); await v.click('text=Ouvrir la vue 3D'); await v.waitForSelector('gmp-map-3d', { state: 'attached' });
+await v.evaluate(() => { window.refus = true; });
+verifier('clé refusée en silence : message clair', await v.waitForSelector('text=Google refuse la vue 3D', { timeout: 3000 }).then(() => true, () => false));
 await pc.goto(SITE + '/wp-admin/admin.php?page=carnet'); await pc.check('[name=trajet][value=equipage]'); await pc.click('text=Enregistrer'); await pc.waitForSelector('.notice-success');
 const referme = await trajet(visiteur);
 verifier('trajet refermé', referme.google === '' && referme.etapes.length + referme.trace.length === 0 && !(await lire(SITE + '/')).o.toString().includes('bottle-earth'));
