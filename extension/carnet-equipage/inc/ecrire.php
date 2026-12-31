@@ -33,7 +33,7 @@ add_shortcode('carnet_ecrire', function (): string {
 
         <div class="ce-ou">
             <p class="ce-champ"><label for="ce-lieu">Où êtes-vous ?</label><input id="ce-lieu" name="lieu" maxlength="120" autocomplete="off" placeholder="Un port, un mouillage, au large de…"></p>
-            <p><button type="button" class="ce-ajout" data-position>Ajouter ma position sur la carte</button> <span data-coords></span></p>
+            <p><button type="button" class="ce-ajout" data-position>Ajouter ma position sur la carte</button> <span data-coords></span><br><small>La météo, l'heure à bord et l'escale s'ajoutent alors toutes seules.</small></p>
         </div>
 
         <fieldset class="ce-qui"><legend>Qui peut lire ?</legend>
@@ -233,6 +233,8 @@ function creer_texte(\WP_REST_Request $r)
     // Une date à venir mettrait le texte en attente ; à l'autre bout du monde, l'horloge du téléphone peut être en avance.
     if (preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d$/', $lire('date'))) {
         $d = str_replace('T', ' ', $lire('date')) . ':00';
+        // L'heure saisie est celle du téléphone, qui peut être loin du fuseau du site.
+        if (is_numeric($r['decalage']) && abs((int)$r['decalage']) <= 900) $d = get_date_from_gmt(gmdate('Y-m-d H:i:s', (int)strtotime("$d UTC") + (int)$r['decalage'] * MINUTE_IN_SECONDS));
         if ($d < current_time('mysql')) $p['post_date'] = $d;
     }
     $id = wp_insert_post(wp_slash($p), true);
@@ -241,6 +243,7 @@ function creer_texte(\WP_REST_Request $r)
     if ($lire('lieu') !== '') update_post_meta($id, '_carnet_lieu', wp_slash(sanitize_text_field($lire('lieu'))));
     if (is_numeric($r['lat']) && is_numeric($r['lon']) && abs((float)$r['lat']) <= 90 && abs((float)$r['lon']) <= 180)
         update_post_meta($id, '_carnet_position', sprintf('%.5F,%.5F', $r['lat'], $r['lon']));
+    demander_releve($id);
     foreach ($ouverts as $m) if ($m['sorte'] === 'image') { set_post_thumbnail($id, $m['id']); break; }
     return $id;
 }

@@ -29,10 +29,12 @@ function entete(array $a, string $c, \WP_Block $b): string
     if (!$p || $p->post_type !== 'post' || post_password_required($p)) return '';
     $noms = array_map('esc_html', auteurs($p));
     $fin = count($noms) > 1 ? ' et ' . array_pop($noms) : '';
+    $bord = heure_a_bord($p);
     // Dans une liste, la journée est déjà en tête : l'heure suffit.
-    $quand = is_singular() ? esc_html((string)get_the_date('', $p)) : '<a class="carnet-heure" href="' . esc_url((string)get_permalink($p)) . '">' . esc_html((string)get_the_date('G \h i', $p)) . '</a>';
+    $quand = is_singular() ? esc_html((string)get_the_date('', $p)) : '<a class="carnet-heure" href="' . esc_url((string)get_permalink($p)) . '">' . esc_html($bord ?: (string)get_the_date('G \h i', $p)) . '</a>';
     $genre = get_the_category($p->ID)[0] ?? null;
     $bouts = [$quand, 'par ' . implode(', ', $noms) . $fin];
+    if (is_singular() && $bord !== '') array_splice($bouts, 1, 0, [esc_html($bord)]);
     $lieu = (string)get_post_meta($p->ID, '_carnet_lieu', true);
     if ($lieu !== '') $bouts[] = esc_html($lieu);
     $pos = (string)get_post_meta($p->ID, '_carnet_position', true);
