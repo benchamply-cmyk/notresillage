@@ -1,6 +1,6 @@
-# CARNET — Carnet d'équipage — v0.1 — INT
+# SILLAGE — Carnet d'équipage — v0.2 — INT
 
-Un blog de voyage écrit à plusieurs, sur WordPress. Indépendant de l'app Bouteille Océan : autre site, autre base, autres comptes. Rien ici n'est mis en ligne par les workflows du dépôt.
+Le carnet de bord de l'équipage, pour https://notresillage.com : un blog de voyage écrit à plusieurs, sur WordPress. Le site tourne sur un hébergement avec PHP et base de données (GitHub garde le code, il ne fait pas tourner WordPress). Rien n'est mis en ligne automatiquement depuis ce dépôt.
 
 | Dossier | Contenu |
 |---|---|
@@ -10,9 +10,9 @@ Un blog de voyage écrit à plusieurs, sur WordPress. Indépendant de l'app Bout
 
 ## Installer chez OVH
 
-1. Acheter le domaine du carnet, à part de bouteilleocean.com. Espace client OVH › Hébergement › Multisite : l'ajouter avec un dossier à lui (`carnet`) et le SSL. **Ne pas utiliser `www`** : l'API de Bouteille Océan y est. Un hébergement séparé convient aussi, et isole mieux les deux sites.
+1. Espace client OVH › Hébergement › Multisite : ajouter `notresillage.com` et `www.notresillage.com` avec un dossier à eux (`carnet`) et le SSL. Un hébergement réservé au carnet est préférable. Sur un hébergement partagé avec un autre site, **ne pas utiliser le dossier `www`** s'il sert déjà.
 2. Modules en 1 clic : installer WordPress sur ce domaine, en français, de préférence dans une base séparée.
-3. `./carnet/construire.sh` crée `dist-carnet/carnet.zip` et `dist-carnet/carnet-equipage.zip`.
+3. `./construire.sh` crée `dist/carnet.zip` et `dist/carnet-equipage.zip`.
 4. Dans WordPress : Apparence › Thèmes › Ajouter › Téléverser `carnet.zip`, activer. Puis Extensions › Ajouter › Téléverser `carnet-equipage.zip`, activer.
 5. Réglages › Général : titre, fuseau horaire. Supprimer le texte et la page d'exemple.
 6. Menu **Équipage** : la ligne « Protection des fichiers internes vérifiée » doit paraître. Sinon, ne rien envoyer de confidentiel.
@@ -61,14 +61,15 @@ En plus, **Équipage › Archive** télécharge un mois en ZIP : un dossier par 
 Demande Docker, ffmpeg, Python avec Pillow, et Playwright.
 
 ```sh
-carnet/essais/monter.sh
-node carnet/essais/essai.mjs
+essais/monter.sh
+node essais/essai.mjs
 ```
 
 ## Licence
 
-GPL 2.0 ou ultérieure pour ce dossier, comme WordPress l'exige d'une extension ou d'un thème diffusés. Polices Alegreya Sans sous licence OFL. Le reste du dépôt garde sa propre licence.
+GPL 2.0 ou ultérieure, comme WordPress l'exige d'une extension ou d'un thème diffusés. Polices Alegreya Sans sous licence OFL.
 
 ## Historique
 
+- **v0.2** : dépôt à part, adresse notresillage.com.
 - **v0.1** : première version, non mise en ligne. Adresse décidée : un domaine à part.

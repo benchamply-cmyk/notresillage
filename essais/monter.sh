@@ -12,7 +12,7 @@ outil="${WP_CLI_PHAR:-/tmp/wp-cli.phar}"
 [ -f "$outil" ] || curl -fsSL -o "$outil" https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
 docker cp -q "$outil" carnet-web:/usr/local/bin/wp
 [ ! -f "${WP_FRANCAIS:-}" ] || docker cp -q "$WP_FRANCAIS" carnet-web:/tmp/fr.zip
-docker cp -q ../dist-carnet carnet-web:/tmp/carnet
+docker cp -q dist carnet-web:/tmp/carnet
 until docker exec carnet-base mariadb -h127.0.0.1 -uroot -pessai -e 'select 1' wp > /dev/null 2>&1 && docker exec carnet-web test -f wp-config.php; do sleep 1; done
 docker exec carnet-web bash -c '
 set -e
