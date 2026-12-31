@@ -101,6 +101,7 @@ main:not(.carnet-une) .carnet-moment { border: 1px solid var(--trait); box-shado
   .carnet-fil { width: 100%; padding: 1.4rem .8rem 3rem; pointer-events: auto; }
   .carnet-fil .wp-block-query { max-width: 40rem; margin-inline: auto; }
   .carnet-liste > li { scroll-margin-top: 40svh; }
-  .carnet-bilan { bottom: auto; top: 14px; right: auto; left: 14px; flex-direction: column; align-items: start; }
+  .carnet-bilan { right: auto; left: 12px; bottom: 32px; gap: .35rem; }
+  .carnet-bilan span { display: none; }
   .carnet-route .leaflet-control-attribution { border-radius: 10px 0 0; margin-right: 1rem; }
 }

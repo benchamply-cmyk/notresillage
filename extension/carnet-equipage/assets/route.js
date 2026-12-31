@@ -72,7 +72,7 @@
     }
   });
 
-  var carte = L.map(boite, { zoomControl: false, attributionControl: false, scrollWheelZoom: false, minZoom: 2, maxZoom: 11, zoomSnap: .5, worldCopyJump: true, fadeAnimation: !calme, zoomAnimation: !calme });
+  var carte = L.map(boite, { zoomControl: false, attributionControl: false, scrollWheelZoom: false, minZoom: 2, maxZoom: 11, worldCopyJump: true, fadeAnimation: !calme, zoomAnimation: !calme });
   L.control.zoom({ position: 'topright', zoomInTitle: 'Agrandir', zoomOutTitle: 'Réduire' }).addTo(carte);
   L.control.attribution({ position: 'bottomright', prefix: false }).addAttribution('Carte : Natural Earth').addTo(carte);
   new Fond({ updateWhenZooming: false, keepBuffer: 3 }).addTo(carte);
@@ -105,7 +105,7 @@
     [[14, .16], [7, .3]].forEach(function (g) { L.polyline(chemin, { color: '#ff7a59', weight: g[0], opacity: g[1], interactive: false }).addTo(carte); });
     L.polyline(chemin, { color: '#fff', weight: 2.5, interactive: false }).addTo(carte);
     var m = document.querySelector('[data-milles]');
-    if (milles >= 1) { m.innerHTML = trace.length ? '<b></b> milles parcourus' : '<b></b> milles entre les étapes'; m.firstChild.textContent = Math.round(milles).toLocaleString('fr-FR'); m.hidden = false; }
+    if (milles >= 1) { m.innerHTML = trace.length ? '<b></b> milles<span> parcourus</span>' : '<b></b> milles<span> entre les étapes</span>'; m.firstChild.textContent = Math.round(milles).toLocaleString('fr-FR'); m.hidden = false; }
   }
   var reperes = es.map(function (e, i) {
     var a = document.createElement('a');
@@ -166,7 +166,7 @@
     actif = i; reperes[i].el.classList.add('est-actif');
     // On garde l'étape précédente à l'écran, pour voir le chemin parcouru.
     var b = L.latLngBounds([pts[i], pts[Math.max(0, i - 1)]]), g = libre();
-    carte[calme ? 'fitBounds' : 'flyToBounds'](b, { paddingTopLeft: [g[0] + 40, g[1] + 20], paddingBottomRight: [120, 100], maxZoom: 9, duration: 1.1 });
+    carte[calme ? 'fitBounds' : 'flyToBounds'](b, { paddingTopLeft: [g[0] + 40, g[1] + 20], paddingBottomRight: g[0] > 40 ? [120, 100] : [60, 125], maxZoom: 8, duration: 1.1 });
   }
   cadrer();
   var seul = es.findIndex(function (e) { return e.id === R.actif; });
