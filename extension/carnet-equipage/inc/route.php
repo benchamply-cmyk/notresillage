@@ -76,7 +76,7 @@ function route(): string
     $google = $droit && $etapes ? (string)get_option('carnet_cle_google') : '';
     if ($google !== '') wp_enqueue_script('carnet-globe', $base . 'globe.js', ['carnet-route'], VERSION, ['in_footer' => true]);
     $bateau = file_exists(get_theme_file_path('images/marque.webp')) ? get_theme_file_uri('images/marque.webp') : '';
-    wp_add_inline_script('carnet-route', 'window.CARNET_ROUTE=' . wp_json_encode(['fonds' => $base . 'carte/', 'v' => VERSION, 'etapes' => $etapes, 'trace' => trace(), 'actif' => $actif, 'google' => $google, 'bateau' => $google !== '' ? $bateau : ''], JSON_HEX_TAG | JSON_HEX_AMP) . ';', 'before');
+    wp_add_inline_script('carnet-route', 'window.CARNET_ROUTE=' . wp_json_encode(['fonds' => $base . 'carte/', 'v' => VERSION, 'etapes' => $etapes, 'trace' => trace(), 'actif' => $actif, 'google' => $google, 'bateau' => $google !== '' ? $bateau : '', 'modele' => $google !== '' ? $base . 'catamaran.glb?ver=' . VERSION : ''], JSON_HEX_TAG | JSON_HEX_AMP) . ';', 'before');
     $trois = (string)get_option('carnet_voyage_3d');
     $trois = $trois !== '' && $droit ? '<a href="' . esc_url($trois) . '" target="_blank" rel="noopener">Film du voyage</a>' : '';
     if ($google !== '') $trois = '<button type="button" data-globe hidden>Vue 3D</button>' . $trois;

@@ -62,7 +62,7 @@ En plus, **Équipage › Archive** télécharge un mois en ZIP : un dossier par 
 
 - L'accueil pose le récit sur une carte fournie avec l'extension (Natural Earth, domaine public) : aucun service extérieur, aucun suivi des visiteurs (la vue 3D fait exception). Elle avance avec la lecture. Les côtes sont justes à 350 m environ : elle raconte, elle ne sert pas à naviguer.
 - Les étapes sont les textes qui ont une position, reliées en ligne droite. **Équipage › Trajet sur la carte** décide qui voit le trajet, et relie une page « voyage » de Bottle Earth : le carnet trace alors la route qu'elle publie (relue une fois par heure) et propose « Film du voyage ». Cette page-là est publique, avec trois jours de retard, quel que soit le réglage du carnet.
-- **Vue 3D** : le trajet, les photos des étapes et celle du bateau sur le globe de Google. Il faut une clé Google Maps à part, collée dans **Équipage › Trajet sur la carte**, limitée dans Google Cloud à « Maps JavaScript API » et à `https://notresillage.com/*`. Google compte chaque globe créé (« Immersive Maps » : 5 000 gratuits par mois, puis 7 $ les 1 000 ; tarif lu le 31/12/2026) : poser un quota quotidien dans Google Cloud. Rien n'est demandé à Google avant l'accord de la personne.
+- **Vue 3D** : le trajet, les photos des étapes et le bateau en 3D sur le globe de Google. Le catamaran (`assets/catamaran.glb`) vient de la page « voyage » de Bottle Earth, modélisé d'après photos. Il faut une clé Google Maps à part, collée dans **Équipage › Trajet sur la carte**, limitée dans Google Cloud à « Maps JavaScript API » et à `https://notresillage.com/*`. Google compte chaque globe créé (« Immersive Maps » : 5 000 gratuits par mois, puis 7 $ les 1 000 ; tarif lu le 31/12/2026) : poser un quota quotidien dans Google Cloud. Rien n'est demandé à Google avant l'accord de la personne.
 
 ## Météo, heure à bord et escales
 
@@ -94,6 +94,7 @@ GPL 2.0 ou ultérieure, comme WordPress l'exige d'une extension ou d'un thème d
 
 ## Historique
 
+- **v0.7** : le bateau en 3D sur le globe de Google ; message clair si Google refuse la clé ; extension 0.5.0.
 - **v0.6** : météo, mer, heure à bord et fiches d'escales, ajoutées seules aux récits qui ont une position ; extension 0.4.0.
 - **v0.5** : fonds marins corrigés au large (Atlantique, Pacifique) ; extension 0.3.1.
 - **v0.4** : nouveau thème : photo d'accueil, puis récits par journée posés sur la carte du voyage ; page « Écrire » simplifiée ; route de Bottle Earth et globe 3D de Google.

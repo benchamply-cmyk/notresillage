@@ -7,6 +7,7 @@
   var R = window.CARNET_ROUTE, bouton = document.querySelector('[data-globe]');
   if (!R || !R.google || !bouton || !window.HTMLDialogElement) return;
   var calme = matchMedia('(prefers-reduced-motion: reduce)').matches, LOIN = 25000000, boite = null, carte = null;
+  var REFUS = 'Google refuse la vue 3D. Prévenez le responsable du carnet : la clé est peut-être à vérifier.';
 
   function el(nom, plus, enfants) {
     var e = Object.assign(document.createElement(nom), plus || {});
@@ -29,13 +30,13 @@
   function vue() {
     var c = R.chemin, a = 90, b = -90, g = 999, d = -999;
     c.forEach(function (p) { a = Math.min(a, p.lat); b = Math.max(b, p.lat); g = Math.min(g, p.lng); d = Math.max(d, p.lng); });
-    var m = Math.max(b - a, (d - g) * Math.cos((a + b) * Math.PI / 360)) * 111000;
+    var large = (d - g) * Math.cos((a + b) * Math.PI / 360), m = Math.max(b - a, large, large * innerHeight / innerWidth) * 111000; // Sur un téléphone tenu debout, la largeur manque la première.
     return { center: { lat: (a + b) / 2, lng: ((g + d) / 2 + 540) % 360 - 180, altitude: 0 }, range: Math.min(LOIN, Math.max(8000, m * 2.4)), tilt: m > 1500000 ? 0 : 45, heading: 0 };
   }
   var pres = function (p) { return { center: { lat: p.lat, lng: p.lng, altitude: 0 }, range: 9000, tilt: 65, heading: 0 }; };
 
   function dessiner(lib, scene) {
-    var chemin = R.chemin.map(function (p) { return { lat: p.lat, lng: (p.lng % 360 + 540) % 360 - 180 }; }), fin = chemin[chemin.length - 1], avant = chemin[chemin.length - 2];
+    var chemin = R.chemin.map(function (p) { return { lat: p.lat, lng: (p.lng % 360 + 540) % 360 - 180 }; }), fin = chemin[chemin.length - 1];
     carte = new lib.Map3DElement(Object.assign(vue(), { mode: 'HYBRID', language: 'fr', description: 'Le trajet sur le globe', defaultUIHidden: true }));
     var voler = function (v, ms) {
       // La position lue chez Google a des accesseurs qu'une copie simple ne garde pas.
@@ -53,15 +54,30 @@
       var p = { lat: e.pos[0], lng: e.pos[1] };
       poser({ position: p, title: e.nom, label: e.nom }, e.photo, 'carnet-globe-photo', pres(p));
     });
-    if (fin && R.bateau) poser({ position: { lat: fin.lat, lng: fin.lng }, title: 'Le bateau', label: 'Le bateau', zIndex: 10 }, R.bateau, 'carnet-globe-photo est-bateau', pres(fin));
-    carte.addEventListener('gmp-error', function () { dire(scene, 'Google refuse la vue 3D pour ce site ou cet appareil.'); });
+    var bateau = fin && R.modele && lib.Model3DElement;
+    if (bateau) {
+      // Il grandit quand on s'éloigne, sinon il disparaîtrait à quelques centaines de mètres.
+      var taille = function () { return Math.min(20000, Math.max(1, carte.range / 350)); };
+      var avant = chemin.slice(0, -1).reverse().find(function (p) { return p.lat !== fin.lat || p.lng !== fin.lng; }) || fin;
+      var cap = Math.atan2((((fin.lng - avant.lng) % 360 + 540) % 360 - 180) * Math.cos(fin.lat * Math.PI / 180), fin.lat - avant.lat) * 180 / Math.PI;
+      // Un fichier glTF a sa hauteur sur l'axe Y ; Google attend la hauteur sur Z, d'où les 270°.
+      var coque = new lib.Model3DElement({ src: R.modele, position: { lat: fin.lat, lng: fin.lng, altitude: 0 }, altitudeMode: 'CLAMP_TO_GROUND', orientation: { heading: (cap + 630) % 360, tilt: 270, roll: 0 }, scale: taille() });
+      carte.append(coque);
+      carte.addEventListener('gmp-rangechange', function () { coque.scale = taille(); });
+    } else if (fin && R.bateau) poser({ position: { lat: fin.lat, lng: fin.lng }, title: 'Le bateau', label: 'Le bateau', zIndex: 10 }, R.bateau, 'carnet-globe-photo est-bateau', pres(fin));
+    // Pour la 3D, Google écrit un refus de clé dans la console, sans aucun événement. Le seul signe : ses éléments ne se créent plus.
+    var guet = setInterval(function () { try { new lib.MarkerInteractiveElement({ position: { lat: 0, lng: 0 } }); } catch (e) { refuser(); } }, 300), fini = function () { clearInterval(guet); };
+    var refuser = function () { fini(); dire(scene, REFUS); };
+    setTimeout(fini, 60000);
+    carte.addEventListener('gmp-steadychange', function (e) { if (e.isSteady) fini(); });
+    carte.addEventListener('gmp-error', refuser);
     var b = function (t, nom, f) { var x = el('button', { type: 'button', textContent: t, title: nom, onclick: f }); x.setAttribute('aria-label', nom); return x; };
     var barre = el('div', { className: 'carnet-globe-barre' }, [
       b('+', 'Zoomer', function () { voler({ range: carte.range / 1.8 }); }), b('−', 'Dézoomer', function () { voler({ range: Math.min(LOIN, carte.range * 1.8) }); }),
       b('◢', "Incliner, jusqu'à l'horizon, puis remettre à plat", function () { voler({ tilt: [45, 67, 82].find(function (t) { return t > carte.tilt + 5; }) || 0 }); }), b('N', 'Remettre le nord en haut', function () { voler({ heading: 0 }); }),
     ]);
     var bas = el('div', { className: 'carnet-globe-bas' }, [b('Tout le trajet', 'Tout le trajet', function () { voler(vue(), 2000); })]);
-    if (fin) bas.append(b('Voir le bateau', 'Voir le bateau', function () { voler(Object.assign(pres(fin), { range: 3000, tilt: 65 }), 3500); }));
+    if (fin) bas.append(b('Voir le bateau', 'Voir le bateau', function () { voler(Object.assign(pres(fin), { range: bateau ? 130 : 3000, tilt: bateau ? 72 : 65 }), 3500); }));
     scene.replaceChildren(carte, barre, bas);
   }
   function dire(scene, t) { scene.replaceChildren(el('p', { className: 'carnet-globe-mot', textContent: t })); carte = null; boite = null; }
@@ -76,7 +92,7 @@
       var oui = el('button', { type: 'button', textContent: 'Ouvrir la vue 3D' });
       oui.onclick = function () {
         scene.replaceChildren(el('p', { className: 'carnet-globe-mot', textContent: 'Le globe arrive…' }));
-        charger().then(function (lib) { dessiner(lib, scene); }).catch(function (e) { dire(scene, e.message); });
+        charger().then(function (lib) { try { dessiner(lib, scene); } catch (e) { throw new Error(REFUS); } }).catch(function (e) { dire(scene, e.message); });
       };
       scene.append(el('div', { className: 'carnet-globe-accord' }, [el('h2', { textContent: 'Le trajet en 3D' }),
         el('p', { textContent: "Cette vue vient de Google. En l'ouvrant, Google reçoit votre adresse IP et les endroits que vous regardez, donc ceux du trajet." }), oui]));
