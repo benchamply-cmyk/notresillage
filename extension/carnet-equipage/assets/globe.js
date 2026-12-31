@@ -45,14 +45,15 @@
     };
     if (chemin.length > 1) carte.append(new lib.Polyline3DElement({ path: chemin, altitudeMode: 'CLAMP_TO_GROUND', strokeColor: '#ffffff', strokeWidth: 9, outerColor: '#ff7a59', outerWidth: .5 }));
     var poser = function (o, photo, classe, vers) {
-      var m = new lib.MarkerInteractiveElement(photo ? { position: o.position, title: o.title, zIndex: o.zIndex } : o);
-      if (photo) m.append(el('img', { src: photo, alt: o.title, className: classe }));
+      // Google refuse toute propriété qu'il ne connaît pas : le repère à image n'a pas de nom affiché, l'épingle n'a pas d'image.
+      var m = photo ? new lib.MarkerInteractiveElement({ position: o.position, title: o.nom }) : new lib.Marker3DInteractiveElement({ position: o.position, label: o.nom });
+      if (photo) m.append(el('img', { src: photo, alt: o.nom, className: classe }));
       m.addEventListener('gmp-click', function (x) { x.stopPropagation(); voler(vers, 2500); });
       carte.append(m);
     };
     R.etapes.forEach(function (e) {
       var p = { lat: e.pos[0], lng: e.pos[1] };
-      poser({ position: p, title: e.nom, label: e.nom }, e.photo, 'carnet-globe-photo', pres(p));
+      poser({ position: p, nom: e.nom }, e.photo, 'carnet-globe-photo', pres(p));
     });
     var bateau = fin && R.modele && lib.Model3DElement;
     if (bateau) {
@@ -64,9 +65,9 @@
       var coque = new lib.Model3DElement({ src: R.modele, position: { lat: fin.lat, lng: fin.lng, altitude: 0 }, altitudeMode: 'CLAMP_TO_GROUND', orientation: { heading: (cap + 630) % 360, tilt: 270, roll: 0 }, scale: taille() });
       carte.append(coque);
       carte.addEventListener('gmp-rangechange', function () { coque.scale = taille(); });
-    } else if (fin && R.bateau) poser({ position: { lat: fin.lat, lng: fin.lng }, title: 'Le bateau', label: 'Le bateau', zIndex: 10 }, R.bateau, 'carnet-globe-photo est-bateau', pres(fin));
+    } else if (fin && R.bateau) poser({ position: { lat: fin.lat, lng: fin.lng }, nom: 'Le bateau' }, R.bateau, 'carnet-globe-photo est-bateau', pres(fin));
     // Pour la 3D, Google écrit un refus de clé dans la console, sans aucun événement. Le seul signe : ses éléments ne se créent plus.
-    var guet = setInterval(function () { try { new lib.MarkerInteractiveElement({ position: { lat: 0, lng: 0 } }); } catch (e) { refuser(); } }, 300), fini = function () { clearInterval(guet); };
+    var guet = setInterval(function () { if (refus(lib)) refuser(); }, 300), fini = function () { clearInterval(guet); };
     var refuser = function () { fini(); dire(scene, REFUS); };
     setTimeout(fini, 60000);
     carte.addEventListener('gmp-steadychange', function (e) { if (e.isSteady) fini(); });
@@ -80,6 +81,7 @@
     if (fin) bas.append(b('Voir le bateau', 'Voir le bateau', function () { voler(Object.assign(pres(fin), { range: bateau ? 130 : 3000, tilt: bateau ? 72 : 65 }), 3500); }));
     scene.replaceChildren(carte, barre, bas);
   }
+  function refus(lib) { try { new lib.MarkerInteractiveElement({ position: { lat: 0, lng: 0 } }); return false; } catch (e) { return true; } }
   function dire(scene, t) { scene.replaceChildren(el('p', { className: 'carnet-globe-mot', textContent: t })); carte = null; boite = null; }
 
   function ouvrir() {
@@ -92,7 +94,7 @@
       var oui = el('button', { type: 'button', textContent: 'Ouvrir la vue 3D' });
       oui.onclick = function () {
         scene.replaceChildren(el('p', { className: 'carnet-globe-mot', textContent: 'Le globe arrive…' }));
-        charger().then(function (lib) { try { dessiner(lib, scene); } catch (e) { throw new Error(REFUS); } }).catch(function (e) { dire(scene, e.message); });
+        charger().then(function (lib) { try { dessiner(lib, scene); } catch (e) { console.error(e); throw new Error(refus(lib) ? REFUS : 'La vue 3D a une panne, sans rapport avec la clé. Prévenez le responsable du carnet.'); } }).catch(function (e) { dire(scene, e.message); });
       };
       scene.append(el('div', { className: 'carnet-globe-accord' }, [el('h2', { textContent: 'Le trajet en 3D' }),
         el('p', { textContent: "Cette vue vient de Google. En l'ouvrant, Google reçoit votre adresse IP et les endroits que vous regardez, donc ceux du trajet." }), oui]));

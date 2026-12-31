@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Carnet d'équipage
  * Description: Un carnet de bord écrit à plusieurs : connexion par code, page « Écrire » pour le téléphone, contenus publics ou réservés à l'équipage, fichiers protégés, archives lisibles.
- * Version: 0.5.0
+ * Version: 0.5.1
  * Requires at least: 6.6
  * Requires PHP: 8.1
  * License: GPL-2.0-or-later
@@ -13,7 +13,7 @@ namespace Carnet;
 
 defined('ABSPATH') || exit;
 
-const VERSION = '0.5.0';
+const VERSION = '0.5.1';
 const FICHIER = __FILE__;
 const BLOC_INTERNE = 'carnet/equipage';
 
