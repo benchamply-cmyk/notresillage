@@ -10,11 +10,13 @@ Le carnet de bord de l'équipage, pour https://notresillage.com : un blog de voy
 
 ## Installer chez OVH
 
-1. Choisir un hébergement avec base de données : le gratuit de 100 Mo n'en a pas, WordPress ne peut pas y tourner. Puis Espace client OVH › Hébergement › Multisite : ajouter `notresillage.com` et `www.notresillage.com` avec un dossier à eux (`carnet`) et le SSL. Un hébergement réservé au carnet est préférable. Sur un hébergement partagé avec un autre site, **ne pas utiliser le dossier `www`** s'il sert déjà.
-2. Modules en 1 clic : installer WordPress sur ce domaine, en français, de préférence dans une base séparée.
+Hébergement choisi : celui de `bouteilleocean.com` (offre Pro), partagé avec l'app Bouteille Océan. **Ne jamais toucher à ce qui est à elle** : dossiers `www` et `bouteille-private`, fichier `.ovhconfig` (PHP 8.4, qui convient au carnet) et sa base de données. Les deux sites partagent l'espace disque, et une faille de l'un peut exposer l'autre : garder WordPress et ses extensions à jour. Ne pas restaurer une sauvegarde OVH de tout l'hébergement pour réparer le carnet : utiliser UpdraftPlus.
+
+1. Hébergements web › `bouteilleocean.com` : vérifier l'espace libre et qu'il reste une base de données à créer. Puis Mes sites › Ajouter un site : domaine existant `notresillage.com`, dossier racine `carnet`, configuration DNS automatique, sans module. Recommencer pour `www.notresillage.com`, même dossier. Activer ensuite le certificat SSL des deux adresses.
+2. Modules › Ajouter un module : mode **Simple**, WordPress, domaine `notresillage.com`. Ce mode crée une base neuve, sans risque de choisir celle de l'app. Les identifiants arrivent par e-mail.
 3. `./construire.sh` crée `dist/carnet.zip` et `dist/carnet-equipage.zip`.
 4. Dans WordPress : Apparence › Thèmes › Ajouter › Téléverser `carnet.zip`, activer. Puis Extensions › Ajouter › Téléverser `carnet-equipage.zip`, activer.
-5. Réglages › Général : titre « Notre Sillage », fuseau horaire. Supprimer le texte et la page d'exemple.
+5. Réglages › Général : titre « Notre Sillage », langue française, fuseau horaire, les deux adresses en `https://`. Supprimer le texte et la page d'exemple.
 6. Menu **Équipage** : la ligne « Protection des fichiers internes vérifiée » doit paraître. Sinon, ne rien envoyer de confidentiel.
 7. Inviter une première personne et vérifier que son e-mail arrive : la connexion par code en dépend. S'il tombe dans les indésirables, installer une extension SMTP reliée à une vraie boîte, de préférence à l'adresse du nouveau domaine.
 
@@ -71,5 +73,5 @@ GPL 2.0 ou ultérieure, comme WordPress l'exige d'une extension ou d'un thème d
 
 ## Historique
 
-- **v0.2** : dépôt à part, titre « Notre Sillage », adresse notresillage.com.
+- **v0.2** : dépôt à part, titre « Notre Sillage », adresse notresillage.com, hébergement partagé avec bouteilleocean.com.
 - **v0.1** : première version, non mise en ligne. Adresse décidée : un domaine à part.
