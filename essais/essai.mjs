@@ -190,20 +190,20 @@ await v.goto(SITE + '/'); await v.waitForSelector('.carnet-repere');
 verifier('lien vers la page 3D', await v.isVisible('text=Film du voyage'));
 await v.waitForFunction(() => { const c = [...document.querySelectorAll('.carnet-route canvas')]; return c.length && c.some(x => x.getContext('2d').getImageData(5, 5, 1, 1).data[3] === 255); });
 await v.screenshot({ path: join(D, 'accueil-public.png'), fullPage: true });
-/* Google n'est pas joint pendant l'essai : un faux répond à sa place, avec les mêmes noms. */
+/* Google n'est pas joint pendant l'essai : un faux répond à sa place. Comme le vrai (relevé le 31/12/2026), il refuse toute propriété inconnue. */
 let google = 0;
 await visiteur.route('https://maps.googleapis.com/**', r => { google++; return r.fulfill({ contentType: 'text/javascript', body: `
-  const base = n => { class E extends HTMLElement { constructor(o) { super(); if (window.refus) throw new Error('refus'); for (const k in o) Object.defineProperty(this, k, { value: o[k], writable: true, configurable: true }); } flyCameraTo(o) { (window.vols ??= []).push(o.endCamera); } } customElements.define(n, E); return E; };
-  window.google = { maps: { importLibrary: async () => ({ Map3DElement: base('gmp-map-3d'), Polyline3DElement: base('gmp-polyline-3d'), MarkerInteractiveElement: base('gmp-marker-3d-interactive'), Model3DElement: base('gmp-model-3d') }) } };
+  const base = (n, connus) => { class E extends HTMLElement { constructor(o) { super(); if (window.refus) throw new Error('refus'); for (const k in o) if (!connus.split(' ').includes(k)) throw new Error('Unknown property ' + k + ' of ' + n); for (const k in o) Object.defineProperty(this, k, { value: o[k], writable: true, configurable: true }); } flyCameraTo(o) { (window.vols ??= []).push(o.endCamera); } } customElements.define(n, E); return E; };
+  window.google = { maps: { importLibrary: async () => ({ Map3DElement: base('gmp-map-3d', 'center range tilt heading mode language description defaultUIHidden'), Polyline3DElement: base('gmp-polyline-3d', 'path altitudeMode strokeColor strokeWidth outerColor outerWidth'), MarkerInteractiveElement: base('gmp-marker-interactive', 'position title'), Marker3DInteractiveElement: base('gmp-marker-3d-interactive', 'position label'), Model3DElement: base('gmp-model-3d', 'src position altitudeMode orientation scale') }) } };
   carnetGoogle();` }); });
 await v.click('[data-globe]');
 await v.screenshot({ path: join(D, 'globe-accord.png') });
 verifier('rien demandé à Google sans accord', google === 0 && (await v.textContent('.carnet-globe')).includes('adresse IP'));
 await v.click('text=Ouvrir la vue 3D'); await v.waitForSelector('gmp-map-3d', { state: 'attached' });
-const coque = await v.evaluate(async () => { const m = document.querySelector('gmp-model-3d'), c = document.querySelector('gmp-map-3d'), o = { cap: m.orientation.heading, loin: m.scale, route: document.querySelector('gmp-polyline-3d').path.length, etapes: document.querySelectorAll('gmp-marker-3d-interactive').length, photo: !!document.querySelector('.est-bateau') }; c.range = 130; c.dispatchEvent(new Event('gmp-rangechange')); o.pres = m.scale; const r = await fetch(m.src); o.glb = r.status + new TextDecoder().decode((await r.arrayBuffer()).slice(0, 4)); return o; });
-verifier('globe : route, étape et bateau en 3D', coque.route >= 2 && coque.etapes === 1 && !coque.photo && coque.glb === '200glTF' && coque.loin > 1 && coque.pres === 1 && coque.cap >= 0 && coque.cap < 360, JSON.stringify(coque));
+const coque = await v.evaluate(async () => { const m = document.querySelector('gmp-model-3d'), c = document.querySelector('gmp-map-3d'), o = { src: m.src, cap: m.orientation.heading, loin: m.scale, route: document.querySelector('gmp-polyline-3d').path.length, etapes: document.querySelectorAll('gmp-marker-3d-interactive, gmp-marker-interactive').length, photo: !!document.querySelector('.est-bateau') }; c.range = 130; c.dispatchEvent(new Event('gmp-rangechange')); o.pres = m.scale; const r = await fetch(m.src); o.glb = r.status + new TextDecoder().decode((await r.arrayBuffer()).slice(0, 4)); return o; });
+verifier('globe : route, étape et bateau en 3D', coque.route >= 2 && coque.etapes === 1 && !coque.photo && coque.glb === '200glTF' && coque.src.endsWith('.glb') && coque.loin > 1 && coque.pres === 1 && coque.cap >= 0 && coque.cap < 360, JSON.stringify(coque));
 await v.click('text=Voir le bateau');
-verifier('globe : la caméra va au bateau', await v.evaluate(() => vols[0].range === 130 && Number.isFinite(vols[0].center.lat)));
+verifier('globe : la caméra va au bateau', await v.evaluate(() => { document.querySelector('gmp-map-3d').center = { lat: 1, lng: 1, altitude: 12 }; }).then(() => v.waitForFunction(() => window.vols?.length === 2, null, { timeout: 8000 })).then(() => v.evaluate(() => vols[0].tilt === 0 && vols[1].range === 130 && vols[1].center.altitude === 21 && Number.isFinite(vols[1].center.lat) && document.querySelector('gmp-model-3d').position.altitude === 12), () => false));
 await v.click('text=Revenir au carnet'); await v.click('[data-globe]');
 verifier('un seul globe par page', google === 1 && await v.locator('gmp-map-3d').count() === 1 && await v.isVisible('.carnet-globe'));
 await v.click('text=Revenir au carnet');
