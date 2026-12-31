@@ -10,10 +10,10 @@ Le carnet de bord de l'équipage, pour https://notresillage.com : un blog de voy
 
 ## Installer chez OVH
 
-Hébergement choisi : celui de `bouteilleocean.com` (offre Pro), partagé avec l'app Bouteille Océan. **Ne jamais toucher à ce qui est à elle** : dossiers `www` et `bouteille-private`, fichier `.ovhconfig` (PHP 8.4, qui convient au carnet) et sa base de données. Les deux sites partagent l'espace disque, et une faille de l'un peut exposer l'autre : garder WordPress et ses extensions à jour. Ne pas restaurer une sauvegarde OVH de tout l'hébergement pour réparer le carnet : utiliser UpdraftPlus.
+Hébergement choisi : celui de `montroc.fr` (offre Startup), où le site montroc.fr reste en place. **Ne pas toucher à ses dossiers, à sa base ni au fichier `.ovhconfig`**, commun aux deux sites. Ils partagent l'espace disque, et une faille de l'un peut exposer l'autre : garder WordPress et ses extensions à jour. Ne pas restaurer une sauvegarde OVH de tout l'hébergement pour réparer le carnet : utiliser UpdraftPlus.
 
-1. Hébergements web › `bouteilleocean.com` : vérifier l'espace libre et qu'il reste une base de données à créer. Puis Mes sites › Ajouter un site : domaine existant `notresillage.com`, dossier racine `carnet`, configuration DNS automatique, sans module. Recommencer pour `www.notresillage.com`, même dossier. Activer ensuite le certificat SSL des deux adresses.
-2. Modules › Ajouter un module : mode **Simple**, WordPress, domaine `notresillage.com`. Ce mode crée une base neuve, sans risque de choisir celle de l'app. Les identifiants arrivent par e-mail.
+1. Hébergements web › `montroc.fr` : vérifier l'espace libre, qu'il reste une base de données à créer, que PHP est en 8.1 ou plus, et la date de renouvellement. Puis Mes sites › Ajouter un site : domaine existant `notresillage.com`, dossier racine `carnet` (nouveau), configuration DNS automatique, sans module. Recommencer pour `www.notresillage.com`, même dossier. Vérifier ensuite dans l'onglet SSL que les deux adresses ont un certificat actif.
+2. Modules › Ajouter un module : mode **Simple**, WordPress, domaine `notresillage.com`. Ce mode crée une base neuve, sans risque de choisir celle de montroc.fr. Les identifiants arrivent par e-mail.
 3. `./construire.sh` crée `dist/carnet.zip` et `dist/carnet-equipage.zip`.
 4. Dans WordPress : Apparence › Thèmes › Ajouter › Téléverser `carnet.zip`, activer. Puis Extensions › Ajouter › Téléverser `carnet-equipage.zip`, activer.
 5. Réglages › Général : titre « Notre Sillage », langue française, fuseau horaire, les deux adresses en `https://`. Supprimer le texte et la page d'exemple.
@@ -73,5 +73,5 @@ GPL 2.0 ou ultérieure, comme WordPress l'exige d'une extension ou d'un thème d
 
 ## Historique
 
-- **v0.2** : dépôt à part, titre « Notre Sillage », adresse notresillage.com, hébergement partagé avec bouteilleocean.com.
+- **v0.2** : dépôt à part, titre « Notre Sillage », adresse notresillage.com, hébergement partagé avec montroc.fr.
 - **v0.1** : première version, non mise en ligne. Adresse décidée : un domaine à part.
